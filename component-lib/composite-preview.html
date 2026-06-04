@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>复合组件 — 百家号AI助手组件库</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { 
+    font-family: var(--font-family-base); 
+    background: var(--color-bg-page); 
+    color: var(--color-text-primary);
+    padding: var(--spacing-8);
+    line-height: var(--line-height-normal);
+  }
+  h1 { font-size: var(--font-size-4xl); font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-1); }
+  h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-medium); margin: var(--spacing-8) 0 var(--spacing-4); border-bottom: 1px solid var(--color-border); padding-bottom: var(--spacing-2); color: var(--color-text-secondary); }
+  h3 { font-size: var(--font-size-md); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); margin: var(--spacing-4) 0 var(--spacing-3); }
+  .section { background: var(--color-bg-card); border-radius: var(--radius-lg); padding: var(--spacing-6); margin-bottom: var(--spacing-6); }
+  .tag { display: inline-block; font-size: var(--font-size-xs); padding: 2px 6px; border-radius: var(--radius-sm); font-weight: var(--font-weight-medium); margin-right: var(--spacing-1); }
+  .tag--blue { background: var(--color-primary-bg); color: var(--color-primary); }
+  .tag--green { background: var(--color-success-bg); color: var(--color-success); }
+  .tag--orange { background: var(--color-warning-bg); color: #E17100; }
+
+  /* ===================== CARD 卡片 ===================== */
+  .card {
+    background: var(--color-bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-light);
+    overflow: hidden;
+    transition: box-shadow var(--transition-fast);
+  }
+  .card--hoverable:hover {
+    box-shadow: var(--shadow-md);
+  }
+  .card__header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--spacing-4) var(--spacing-5);
+    border-bottom: 1px solid var(--color-border-light);
+  }
+  .card__title { font-size: var(--font-size-lg); font-weight: var(--font-weight-medium); }
+  .card__extra { font-size: var(--font-size-sm); color: var(--color-text-tertiary); }
+  .card__body { padding: var(--spacing-5); }
+  .card__footer {
+    padding: var(--spacing-3) var(--spacing-5);
+    border-top: 1px solid var(--color-border-light);
+    display: flex; gap: var(--spacing-3); justify-content: flex-end;
+  }
+
+  /* 卡片紧凑版 */
+  .card--compact .card__header { padding: var(--spacing-3) var(--spacing-4); }
+  .card--compact .card__body { padding: var(--spacing-3) var(--spacing-4); }
+
+  /* 卡片数字统计 */
+  .stat-card {
+    background: var(--color-bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-light);
+    padding: var(--spacing-5);
+    text-align: center;
+    min-width: 160px;
+  }
+  .stat-card__value {
+    font-family: var(--font-family-number);
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-primary);
+  }
+  .stat-card__label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-tertiary);
+    margin-top: var(--spacing-1);
+  }
+
+  /* ===================== CHAT BUBBLE 对话气泡 ===================== */
+  .chat-container {
+    max-width: 662px;
+    display: flex; flex-direction: column; gap: var(--spacing-4);
+  }
+  .chat-bubble {
+    display: flex; gap: var(--spacing-3);
+    max-width: 85%;
+  }
+  .chat-bubble--user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+  .chat-bubble__avatar {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-round);
+    background: var(--color-primary);
+    color: var(--color-text-white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: var(--font-size-sm); font-weight: var(--font-weight-medium);
+    flex-shrink: 0;
+  }
+  .chat-bubble--assistant .chat-bubble__avatar {
+    background: linear-gradient(135deg, #8BA4F0, #6A4CFF);
+  }
+  .chat-bubble__content {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-3) var(--spacing-4);
+    font-size: var(--font-size-md);
+    line-height: 1.6;
+  }
+  .chat-bubble--user .chat-bubble__content {
+    background: var(--color-primary);
+    color: var(--color-text-white);
+    border: none;
+  }
+  .chat-bubble__content mark {
+    background: var(--color-primary-bg);
+    color: var(--color-primary);
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  .chat-bubble__time {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    margin-top: var(--spacing-1);
+    text-align: center;
+  }
+
+  /* 系统消息 */
+  .chat-system-msg {
+    text-align: center;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-tertiary);
+    padding: var(--spacing-2) 0;
+  }
+
+  /* ===================== MODAL 弹窗 ===================== */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+  }
+  .modal {
+    background: var(--color-bg-card);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    width: 480px;
+    max-width: 90vw;
+    overflow: hidden;
+  }
+  .modal__header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--spacing-5) var(--spacing-6);
+    border-bottom: 1px solid var(--color-border-light);
+  }
+  .modal__title { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+  .modal__close {
+    width: 28px; height: 28px;
+    border: none; background: none;
+    cursor: pointer;
+    font-size: 18px; color: var(--color-text-tertiary);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: var(--radius-sm);
+    transition: background var(--transition-fast);
+  }
+  .modal__close:hover { background: var(--color-bg-hover); }
+  .modal__body {
+    padding: var(--spacing-6);
+    font-size: var(--font-size-md);
+    line-height: 1.6;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .modal__footer {
+    padding: var(--spacing-4) var(--spacing-6);
+    border-top: 1px solid var(--color-border-light);
+    display: flex; gap: var(--spacing-3); justify-content: flex-end;
+  }
+
+  /* 弹窗内联演示（非 fixed） */
+  .modal--inline {
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+    margin: 0 auto;
+  }
+
+  /* ===================== POPOVER 气泡卡片 ===================== */
+  .popover {
+    position: relative;
+    display: inline-block;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-dropdown);
+    padding: var(--spacing-4);
+    min-width: 200px;
+  }
+  .popover__arrow {
+    position: absolute;
+    top: -6px; left: 24px;
+    width: 12px; height: 12px;
+    background: var(--color-bg-card);
+    border-left: 1px solid var(--color-border-light);
+    border-top: 1px solid var(--color-border-light);
+    transform: rotate(45deg);
+  }
+  .popover__title {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+    margin-bottom: var(--spacing-2);
+  }
+  .popover__text {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+  .popover__actions {
+    margin-top: var(--spacing-3);
+    display: flex; gap: var(--spacing-2); justify-content: flex-end;
+  }
+
+  /* ===================== BADGE 徽章 ===================== */
+  .badge {
+    display: inline-flex; align-items: center;
+    height: 20px; padding: 0 var(--spacing-2);
+    font-size: var(--font-size-xs); font-weight: var(--font-weight-medium);
+    border-radius: var(--radius-round);
+    line-height: 1;
+  }
+  .badge--primary { background: var(--color-primary-bg); color: var(--color-primary); }
+  .badge--success { background: var(--color-success-bg); color: var(--color-success); }
+  .badge--warning { background: var(--color-warning-bg); color: var(--color-warning); }
+  .badge--error { background: var(--color-error-bg); color: var(--color-error); }
+  .badge--info { background: var(--color-info-bg); color: var(--color-info); }
+  .badge--dot::before {
+    content: ''; display: inline-block;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor; margin-right: 4px;
+  }
+
+  /* ===================== NOTIFICATION 通知卡片 ===================== */
+  .notification {
+    display: flex; gap: var(--spacing-4);
+    padding: var(--spacing-4) var(--spacing-5);
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    transition: background var(--transition-fast);
+    cursor: pointer;
+  }
+  .notification:hover { background: var(--color-bg-hover); }
+  .notification--unread { background: var(--color-primary-bg); border-color: var(--color-primary-light); }
+  .notification__icon {
+    width: 40px; height: 40px; border-radius: var(--radius-round);
+    background: var(--color-primary); color: var(--color-text-white);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 18px;
+  }
+  .notification__body { flex: 1; min-width: 0; }
+  .notification__title {
+    font-size: var(--font-size-md); font-weight: var(--font-weight-medium);
+    margin-bottom: var(--spacing-1);
+  }
+  .notification__desc {
+    font-size: var(--font-size-sm); color: var(--color-text-secondary);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .notification__time {
+    font-size: var(--font-size-xs); color: var(--color-text-tertiary);
+    flex-shrink: 0; align-self: center;
+  }
+
+  /* ===================== DIALOG 演示（内联） ===================== */
+  .demo-row { display: flex; gap: var(--spacing-6); margin-bottom: var(--spacing-4); flex-wrap: wrap; align-items: flex-start; }
+  .demo-col { flex: 1; min-width: 300px; }
+
+  /* 对话布局模拟 */
+  .chat-layout {
+    display: flex; gap: var(--spacing-4);
+    background: var(--color-bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-light);
+    overflow: hidden;
+    height: 500px;
+  }
+  .chat-layout__sidebar {
+    width: 240px; background: var(--color-bg-page);
+    padding: var(--spacing-4); border-right: 1px solid var(--color-border-light);
+    overflow-y: auto;
+  }
+  .chat-layout__main {
+    flex: 1; display: flex; flex-direction: column;
+  }
+  .chat-layout__messages {
+    flex: 1; padding: var(--spacing-4); overflow-y: auto;
+    display: flex; flex-direction: column; gap: var(--spacing-3);
+  }
+  .chat-layout__input {
+    padding: var(--spacing-3) var(--spacing-4);
+    border-top: 1px solid var(--color-border-light);
+    display: flex; gap: var(--spacing-3); align-items: flex-end;
+  }
+
+  .sidebar-item {
+    padding: var(--spacing-3) var(--spacing-3);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    cursor: pointer; transition: background var(--transition-fast);
+    margin-bottom: var(--spacing-1);
+  }
+  .sidebar-item:hover { background: var(--color-bg-hover); }
+  .sidebar-item--active { background: var(--color-primary-bg); color: var(--color-primary); font-weight: var(--font-weight-medium); }
+
+  /* 对比表 */
+  table.comp { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); margin-top: var(--spacing-4); }
+  table.comp th { text-align: left; padding: var(--spacing-2) var(--spacing-3); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border); }
+  table.comp td { padding: var(--spacing-2) var(--spacing-3); border-bottom: 1px solid var(--color-border-light); }
+</style>
+</head>
+<body>
+
+<h1>复合组件</h1>
+<p style="color: var(--color-text-secondary); margin-bottom: var(--spacing-6);">
+  基于基础组件（Button + Input）组合构建 &nbsp;
+  <span class="tag tag--blue">Card</span>
+  <span class="tag tag--green">ChatBubble</span>
+  <span class="tag tag--orange">Modal</span>
+  <span class="tag tag--blue">Badge</span>
+</p>
+
+<!-- ============================================= -->
+<!-- CARD 卡片 -->
+<!-- ============================================= -->
+<div class="section">
+  <h2>卡片 / Card</h2>
+  <div class="demo-row">
+    <!-- 基础卡片 -->
+    <div class="demo-col">
+      <h3>基础卡片</h3>
+      <div class="card card--hoverable" style="max-width: 360px;">
+        <div class="card__header">
+          <span class="card__title">文章数据概览</span>
+          <span class="card__extra">最近 7 天</span>
+        </div>
+        <div class="card__body">
+          <p style="margin-bottom: var(--spacing-3); color: var(--color-text-secondary); font-size: var(--font-size-sm);">
+            本周文章阅读量较上周增长 12.5%，推荐量提升 8.3%
+          </p>
+          <div style="display: flex; gap: var(--spacing-4);">
+            <div class="stat-card">
+              <div class="stat-card__value">1,234</div>
+              <div class="stat-card__label">阅读量</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__value">89</div>
+              <div class="stat-card__label">互动</div>
+            </div>
+          </div>
+        </div>
+        <div class="card__footer">
+          <button class="btn btn--ghost btn--sm" style="min-width: auto;">查看详情</button>
+          <button class="btn btn--primary btn--sm" style="min-width: auto;">分享</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 紧凑卡片 -->
+    <div class="demo-col">
+      <h3>紧凑卡片</h3>
+      <div class="card card--compact" style="max-width: 280px;">
+        <div class="card__header">
+          <span class="card__title" style="font-size: var(--font-size-md);">AI 写作建议</span>
+          <span class="badge badge--success">新</span>
+        </div>
+        <div class="card__body">
+          <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+            根据你的历史文章，AI 建议在标题中加入「热点词汇」以提升点击率
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- CHAT 对话气泡 -->
+<!-- ============================================= -->
+<div class="section">
+  <h2>对话气泡 / ChatBubble <span class="tag tag--green">Figma: 对话内容</span></h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <h3>聊天气泡</h3>
+      <div class="chat-container">
+        <div class="chat-system-msg">今天 14:30</div>
+        
+        <div class="chat-bubble chat-bubble--assistant">
+          <div class="chat-bubble__avatar">AI</div>
+          <div>
+            <div class="chat-bubble__content">
+              你好！我是百家号 AI 助手，我可以帮你分析文章数据、提供写作建议、优化标题等。请问有什么可以帮你的？
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-bubble chat-bubble--user">
+          <div class="chat-bubble__avatar">我</div>
+          <div>
+            <div class="chat-bubble__content">
+              帮我分析一下最近的文章数据
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-bubble chat-bubble--assistant">
+          <div class="chat-bubble__avatar">AI</div>
+          <div>
+            <div class="chat-bubble__content">
+              好的！根据你的数据，最近 7 天文章<mark>阅读量 1,234</mark>，较上周增长 12.5%。推荐量 <mark>8,920</mark>，增长 8.3%。建议重点关注「科技」类内容的创作。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 完整对话布局 -->
+<div class="section">
+  <h2>完整对话布局 / Chat Layout <span class="tag tag--blue">Figma: 左侧290px + 右侧902px</span></h2>
+  <div class="chat-layout">
+    <div class="chat-layout__sidebar">
+      <div style="font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); margin-bottom: var(--spacing-3);">历史对话</div>
+      <div class="sidebar-item sidebar-item--active">文章数据分析</div>
+      <div class="sidebar-item">AI 写作建议</div>
+      <div class="sidebar-item">标题优化方案</div>
+      <div class="sidebar-item">涨粉策略咨询</div>
+    </div>
+    <div class="chat-layout__main">
+      <div class="chat-layout__messages">
+        <div class="chat-system-msg">对话开始</div>
+        <div class="chat-bubble chat-bubble--assistant" style="max-width: 90%;">
+          <div class="chat-bubble__avatar">AI</div>
+          <div>
+            <div class="chat-bubble__content">
+              你好！我是百家号 AI 助手，请问有什么可以帮你的？<br>
+              你可以让我帮你：<br>
+              · 分析文章数据<br>
+              · 提供写作建议<br>
+              · 优化标题文案<br>
+              · 制定涨粉策略
+            </div>
+          </div>
+        </div>
+        <div class="chat-bubble chat-bubble--user" style="max-width: 70%;">
+          <div class="chat-bubble__avatar">我</div>
+          <div>
+            <div class="chat-bubble__content">帮我分析一下最近的文章数据</div>
+          </div>
+        </div>
+        <div class="chat-bubble chat-bubble--assistant" style="max-width: 90%;">
+          <div class="chat-bubble__avatar">AI</div>
+          <div>
+            <div class="chat-bubble__content">
+              好的，以下是你的数据概览：<br><br>
+              📊 近 7 天数据：<br>
+              · 阅读量：<mark>1,234</mark>（↑12.5%）<br>
+              · 推荐量：<mark>8,920</mark>（↑8.3%）<br>
+              · 互动率：<mark>4.2%</mark>（↑0.5%）<br>
+              · 新增粉丝：<mark>56</mark>（↑15%）
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-layout__input">
+        <textarea class="textarea" placeholder="输入你的问题..." style="max-width: none; min-height: 40px; height: 40px; resize: none;"></textarea>
+        <button class="btn btn--primary btn--sm" style="min-width: 64px; flex-shrink: 0;">发送</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- MODAL 弹窗 -->
+<!-- ============================================= -->
+<div class="section">
+  <h2>弹窗 / Modal <span class="tag tag--orange">Figma: 记忆弹窗</span></h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <h3>基础弹窗</h3>
+      <div class="modal modal--inline">
+        <div class="modal__header">
+          <span class="modal__title">AI 助手记忆</span>
+          <button class="modal__close">✕</button>
+        </div>
+        <div class="modal__body">
+          <p style="color: var(--color-text-secondary); margin-bottom: var(--spacing-3);">
+            AI 助手已记住以下你的偏好：
+          </p>
+          <div class="card" style="padding: var(--spacing-3); margin-bottom: var(--spacing-3);">
+            <div style="font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); margin-bottom: var(--spacing-1);">
+              写作风格
+            </div>
+            <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+              正式、专业、数据驱动
+            </div>
+          </div>
+          <div class="card" style="padding: var(--spacing-3); margin-bottom: var(--spacing-3);">
+            <div style="font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); margin-bottom: var(--spacing-1);">
+              关注领域
+            </div>
+            <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+              科技、财经、教育
+            </div>
+          </div>
+          <div class="card" style="padding: var(--spacing-3);">
+            <div style="font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); margin-bottom: var(--spacing-1);">
+              目标读者
+            </div>
+            <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+              25-40岁职场人群
+            </div>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--ghost btn--sm" style="min-width: auto;">清除记忆</button>
+          <button class="btn btn--primary btn--sm" style="min-width: auto;">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-col">
+      <h3>空状态弹窗</h3>
+      <div class="modal modal--inline">
+        <div class="modal__header">
+          <span class="modal__title">AI 助手记忆</span>
+          <button class="modal__close">✕</button>
+        </div>
+        <div class="modal__body" style="text-align: center; padding: var(--spacing-10) var(--spacing-6);">
+          <div style="font-size: 48px; margin-bottom: var(--spacing-4); opacity: 0.3;">📝</div>
+          <p style="color: var(--color-text-secondary); font-size: var(--font-size-md); margin-bottom: var(--spacing-2);">
+            暂无记忆内容
+          </p>
+          <p style="color: var(--color-text-tertiary); font-size: var(--font-size-sm);">
+            AI 助手将根据你的使用习惯，自动记录你的偏好
+          </p>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn--primary btn--sm" style="min-width: auto;">知道了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- POPOVER 气泡卡片 -->
+<!-- ============================================= -->
+<div class="section">
+  <h2>气泡卡片 / Popover <span class="tag tag--blue">Figma: 269×158px</span></h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <div style="position: relative; padding-top: 12px;">
+        <div class="popover" style="width: 269px;">
+          <div class="popover__arrow"></div>
+          <div class="popover__title">热点创作建议</div>
+          <div class="popover__text">
+            「AI 大模型」话题热度正在上升，建议你撰写相关文章抓住流量机会
+          </div>
+          <div class="popover__actions">
+            <button class="btn btn--ghost btn--xs" style="min-width: auto;">忽略</button>
+            <button class="btn btn--primary btn--xs" style="min-width: auto;">去创作</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- BADGE 徽章 -->
+<!-- ============================================= -->
+<div class="section">
+  <h2>徽章 / Badge</h2>
+  <div class="demo-row" style="align-items: center;">
+    <span class="badge badge--primary">默认</span>
+    <span class="badge badge--success">成功</span>
+    <span class="badge badge--warning">警告</span>
+    <span class="badge badge--error">错误</span>
+    <span class="badge badge--info">信息</span>
+    <span class="badge badge--primary badge--dot">带圆点</span>
+    <span class="badge badge--error badge--dot">新消息</span>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- NOTIFICATION 通知 -->
+<!-- ============================================= -->
+<div class="section">
+  <h2>通知卡片 / Notification</h2>
+  <div class="demo-row" style="flex-direction: column; gap: var(--spacing-3);">
+    <div class="notification notification--unread">
+      <div class="notification__icon">🔔</div>
+      <div class="notification__body">
+        <div class="notification__title">系统通知 <span class="badge badge--error badge--dot" style="margin-left: 4px;">新</span></div>
+        <div class="notification__desc">你的文章「AI 技术趋势分析」获得了 500+ 阅读量</div>
+      </div>
+      <div class="notification__time">刚刚</div>
+    </div>
+    <div class="notification">
+      <div class="notification__icon">📊</div>
+      <div class="notification__body">
+        <div class="notification__title">周报已生成</div>
+        <div class="notification__desc">本周数据报告已生成，点击查看详情</div>
+      </div>
+      <div class="notification__time">2 小时前</div>
+    </div>
+    <div class="notification">
+      <div class="notification__icon">💡</div>
+      <div class="notification__body">
+        <div class="notification__title">AI 创作建议</div>
+        <div class="notification__desc">根据你的领域，AI 为你推荐了 3 个热门选题</div>
+      </div>
+      <div class="notification__time">昨天</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- 对照表 -->
+<!-- ============================================= -->
+<div class="section">
+  <h2>🔍 与 Figma 设计稿对照</h2>
+  <table class="comp">
+    <thead>
+      <tr><th>Figma 组件</th><th>设计规格</th><th>实现状态</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>对话内容</td><td>左侧 290px + 右侧 902px 布局</td><td>✅ ChatLayout</td></tr>
+      <tr><td>记忆弹窗</td><td>有内容 / 无内容 两种状态</td><td>✅ Modal</td></tr>
+      <tr><td>Popover 气泡卡片</td><td>269×158px, 白色背景, 带箭头</td><td>✅ Popover</td></tr>
+      <tr><td>徽章通知卡</td><td>1440×900 页面, 背景 #F2F4F7</td><td>✅ Notification</td></tr>
+      <tr><td>ChatGPT 正文样式</td><td>文字排版规范</td><td>✅ ChatBubble</td></tr>
+      <tr><td>Card Index Dividers</td><td>72×72 组件</td><td>✅ Card</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>

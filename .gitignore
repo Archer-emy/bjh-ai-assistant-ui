@@ -1,0 +1,17 @@
+# MacOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Comate
+.comate/
+.comate-engine/
+
+# Node
+node_modules/
+
+# Temp
+*.tmp
+/tmp/

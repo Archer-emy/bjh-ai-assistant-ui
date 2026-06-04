@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>百家号AI助手 - Design Tokens 预览</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { 
+    font-family: var(--font-family-base); 
+    background: var(--color-bg-page); 
+    color: var(--color-text-primary);
+    padding: var(--spacing-8);
+  }
+  h1 { font-size: var(--font-size-4xl); font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-2); }
+  h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-medium); margin: var(--spacing-8) 0 var(--spacing-4); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border); padding-bottom: var(--spacing-2); }
+  .section { background: var(--color-bg-card); border-radius: var(--radius-lg); padding: var(--spacing-6); margin-bottom: var(--spacing-6); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--spacing-3); }
+  .swatch { text-align: center; }
+  .swatch-box { width: 100%; height: 48px; border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-bottom: var(--spacing-1); }
+  .swatch-label { font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
+  .swatch-value { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); font-family: var(--font-family-number); }
+  .font-row { display: flex; align-items: center; gap: var(--spacing-4); padding: var(--spacing-3) 0; border-bottom: 1px solid var(--color-border-light); }
+  .font-sample { flex: 1; }
+  .font-meta { font-size: var(--font-size-sm); color: var(--color-text-tertiary); width: 200px; }
+  .spacing-row { display: flex; align-items: center; gap: var(--spacing-3); margin-bottom: var(--spacing-2); }
+  .spacing-bar { background: var(--color-primary); border-radius: var(--radius-sm); height: 20px; }
+  .radius-row { display: flex; align-items: center; gap: var(--spacing-3); margin-bottom: var(--spacing-2); }
+  .radius-box { background: var(--color-primary); width: 48px; height: 48px; }
+  .shadow-row { display: flex; gap: var(--spacing-4); }
+  .shadow-box { width: 80px; height: 80px; background: var(--color-bg-card); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
+  .badge { font-size: var(--font-size-xs); background: var(--color-primary-bg); color: var(--color-primary); padding: 2px 6px; border-radius: var(--radius-sm); }
+</style>
+</head>
+<body>
+
+<h1>百家号AI助手 组件库</h1>
+<p style="color: var(--color-text-secondary); margin-bottom: var(--spacing-6);">Design Tokens — 从 Figma 设计稿自动提取</p>
+
+<!-- 主色 -->
+<div class="section">
+  <h2>主色 / Primary</h2>
+  <div class="grid">
+    <div class="swatch">
+      <div class="swatch-box" style="background: var(--color-primary);"></div>
+      <div class="swatch-value">--color-primary</div>
+      <div class="swatch-label">#3855D5</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-box" style="background: var(--color-primary-hover);"></div>
+      <div class="swatch-value">hover</div>
+      <div class="swatch-label">#4765ED</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-box" style="background: var(--color-primary-active);"></div>
+      <div class="swatch-value">active</div>
+      <div class="swatch-label">#2C57F0</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-box" style="background: var(--color-primary-light);"></div>
+      <div class="swatch-value">light</div>
+      <div class="swatch-label">#C2D4FF</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-box" style="background: var(--color-primary-bg);"></div>
+      <div class="swatch-value">bg</div>
+      <div class="swatch-label">#EDF4FF</div>
+    </div>
+  </div>
+</div>
+
+<!-- 语义色 -->
+<div class="section">
+  <h2>语义色 / Semantic</h2>
+  <div class="grid">
+    <div class="swatch">
+      <div class="swatch-box" style="background: var(--color-success);"></div>
+      <div class="swatch-value">success</div>
+      <div class="swatch-label">#00BA73</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-box" style="background: var(--color-warning);"></div>
+      <div class="swatch-value">warning</div>
+      <div class="swatch-label">#FAAD14</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-box" style="background: var(--color-error);"></div>
+      <div class="swatch-value">error</div>
+      <div class="swatch-label">#FF4D4C</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-box" style="background: var(--color-info);"></div>
+      <div class="swatch-value">info</div>
+      <div class="swatch-label">#0866FF</div>
+    </div>
+  </div>
+</div>
+
+<!-- 中性色 -->
+<div class="section">
+  <h2>中性色 / Neutral</h2>
+  <div class="grid">
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-gray-50);"></div><div class="swatch-value">gray-50</div><div class="swatch-label">#F7F8F9</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-gray-100);"></div><div class="swatch-value">gray-100</div><div class="swatch-label">#F2F4F7</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-gray-200);"></div><div class="swatch-value">gray-200</div><div class="swatch-label">#EAECF3</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-gray-300);"></div><div class="swatch-value">gray-300</div><div class="swatch-label">#D5D6D9</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-gray-400);"></div><div class="swatch-value">gray-400</div><div class="swatch-label">#B9B9B9</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-gray-500);"></div><div class="swatch-value">gray-500</div><div class="swatch-label">#8A8F99</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-gray-600);"></div><div class="swatch-value">gray-600</div><div class="swatch-label">#5A5C66</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-gray-700);"></div><div class="swatch-value">gray-700</div><div class="swatch-label">#454C59</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-gray-800);"></div><div class="swatch-value">gray-800</div><div class="swatch-label">#303033</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-gray-900);"></div><div class="swatch-value">gray-900</div><div class="swatch-label">#1B1B1B</div></div>
+  </div>
+</div>
+
+<!-- 文字色 -->
+<div class="section">
+  <h2>文字色 / Text</h2>
+  <div class="grid">
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-text-primary);"></div><div class="swatch-value">primary</div><div class="swatch-label">#1B1B1B</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-text-secondary);"></div><div class="swatch-value">secondary</div><div class="swatch-label">#5A5C66</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-text-tertiary);"></div><div class="swatch-value">tertiary</div><div class="swatch-label">#8A8F99</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-text-placeholder); border: 1px solid var(--color-border);"></div><div class="swatch-value">placeholder</div><div class="swatch-label">#B9B9B9</div></div>
+    <div class="swatch"><div class="swatch-box" style="background: var(--color-text-link);"></div><div class="swatch-value">link</div><div class="swatch-label">#0866FF</div></div>
+  </div>
+</div>
+
+<!-- 字体 -->
+<div class="section">
+  <h2>字体 / Typography</h2>
+  <div class="font-row">
+    <div class="font-sample" style="font-size: var(--font-size-5xl); font-weight: var(--font-weight-semibold);">32px 大标题</div>
+    <div class="font-meta">--font-size-5xl / semibold</div>
+  </div>
+  <div class="font-row">
+    <div class="font-sample" style="font-size: var(--font-size-4xl); font-weight: var(--font-weight-semibold);">28px 标题</div>
+    <div class="font-meta">--font-size-4xl / semibold</div>
+  </div>
+  <div class="font-row">
+    <div class="font-sample" style="font-size: var(--font-size-3xl); font-weight: var(--font-weight-medium);">24px 标题</div>
+    <div class="font-meta">--font-size-3xl / medium</div>
+  </div>
+  <div class="font-row">
+    <div class="font-sample" style="font-size: var(--font-size-2xl); font-weight: var(--font-weight-medium);">20px 标题</div>
+    <div class="font-meta">--font-size-2xl / medium</div>
+  </div>
+  <div class="font-row">
+    <div class="font-sample" style="font-size: var(--font-size-xl); font-weight: var(--font-weight-medium);">18px 副标题</div>
+    <div class="font-meta">--font-size-xl / medium</div>
+  </div>
+  <div class="font-row">
+    <div class="font-sample" style="font-size: var(--font-size-lg); font-weight: var(--font-weight-normal);">16px 正文</div>
+    <div class="font-meta">--font-size-lg / normal</div>
+  </div>
+  <div class="font-row">
+    <div class="font-sample" style="font-size: var(--font-size-md); font-weight: var(--font-weight-normal);">14px 辅助文字</div>
+    <div class="font-meta">--font-size-md / normal</div>
+  </div>
+  <div class="font-row">
+    <div class="font-sample" style="font-size: var(--font-size-sm); font-weight: var(--font-weight-normal);">12px 说明文字</div>
+    <div class="font-meta">--font-size-sm / normal</div>
+  </div>
+  <div class="font-row">
+    <div class="font-sample" style="font-size: var(--font-size-xs); font-weight: var(--font-weight-normal);">10px 极小文字</div>
+    <div class="font-meta">--font-size-xs / normal</div>
+  </div>
+  <div class="font-row">
+    <div class="font-sample" style="font-family: var(--font-family-number); font-size: var(--font-size-3xl); font-weight: var(--font-weight-medium);">123,456,789</div>
+    <div class="font-meta">Baidu Number / 24px</div>
+  </div>
+</div>
+
+<!-- 间距 -->
+<div class="section">
+  <h2>间距 / Spacing (4px 基准)</h2>
+  <div class="spacing-row"><div class="spacing-bar" style="width: var(--spacing-1);"></div> <span>--spacing-1: 4px</span></div>
+  <div class="spacing-row"><div class="spacing-bar" style="width: var(--spacing-2);"></div> <span>--spacing-2: 8px</span></div>
+  <div class="spacing-row"><div class="spacing-bar" style="width: var(--spacing-3);"></div> <span>--spacing-3: 12px</span></div>
+  <div class="spacing-row"><div class="spacing-bar" style="width: var(--spacing-4);"></div> <span>--spacing-4: 16px</span></div>
+  <div class="spacing-row"><div class="spacing-bar" style="width: var(--spacing-5);"></div> <span>--spacing-5: 20px</span></div>
+  <div class="spacing-row"><div class="spacing-bar" style="width: var(--spacing-6);"></div> <span>--spacing-6: 24px</span></div>
+  <div class="spacing-row"><div class="spacing-bar" style="width: var(--spacing-8);"></div> <span>--spacing-8: 32px</span></div>
+  <div class="spacing-row"><div class="spacing-bar" style="width: var(--spacing-10);"></div> <span>--spacing-10: 40px</span></div>
+</div>
+
+<!-- 圆角 -->
+<div class="section">
+  <h2>圆角 / Border Radius</h2>
+  <div class="radius-row">
+    <div class="radius-box" style="border-radius: var(--radius-sm);"></div>
+    <span>--radius-sm: 4px <span class="badge">数字输入框</span></span>
+  </div>
+  <div class="radius-row">
+    <div class="radius-box" style="border-radius: var(--radius-md);"></div>
+    <span>--radius-md: 6px <span class="badge">按钮</span></span>
+  </div>
+  <div class="radius-row">
+    <div class="radius-box" style="border-radius: var(--radius-lg);"></div>
+    <span>--radius-lg: 8px <span class="badge">输入框 / 下拉</span></span>
+  </div>
+  <div class="radius-row">
+    <div class="radius-box" style="border-radius: var(--radius-xl);"></div>
+    <span>--radius-xl: 12px</span>
+  </div>
+  <div class="radius-row">
+    <div class="radius-box" style="border-radius: var(--radius-round);"></div>
+    <span>--radius-round: 9999px</span>
+  </div>
+</div>
+
+<!-- 阴影 -->
+<div class="section">
+  <h2>阴影 / Shadow</h2>
+  <div class="shadow-row">
+    <div class="shadow-box" style="box-shadow: var(--shadow-sm);">sm</div>
+    <div class="shadow-box" style="box-shadow: var(--shadow-md);">md</div>
+    <div class="shadow-box" style="box-shadow: var(--shadow-lg);">lg</div>
+    <div class="shadow-box" style="box-shadow: var(--shadow-dropdown);">dropdown</div>
+  </div>
+</div>
+
+</body>
+</html>

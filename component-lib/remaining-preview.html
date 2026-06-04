@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>剩余组件 — 百家号AI助手组件库</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-family-base); background: var(--color-bg-page); color: var(--color-text-primary); padding: var(--spacing-8); line-height: var(--line-height-normal); }
+  h1 { font-size: var(--font-size-4xl); font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-1); }
+  h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-medium); margin: var(--spacing-8) 0 var(--spacing-4); border-bottom: 1px solid var(--color-border); padding-bottom: var(--spacing-2); color: var(--color-text-secondary); }
+  h3 { font-size: var(--font-size-md); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); margin: var(--spacing-4) 0 var(--spacing-3); }
+  .section { background: var(--color-bg-card); border-radius: var(--radius-lg); padding: var(--spacing-6); margin-bottom: var(--spacing-6); }
+  .tag { display: inline-block; font-size: var(--font-size-xs); padding: 2px 6px; border-radius: var(--radius-sm); font-weight: var(--font-weight-medium); margin-right: var(--spacing-1); }
+  .tag--blue { background: var(--color-primary-bg); color: var(--color-primary); }
+  .tag--green { background: var(--color-success-bg); color: var(--color-success); }
+  .tag--orange { background: var(--color-warning-bg); color: #E17100; }
+  .demo-row { display: flex; gap: var(--spacing-6); margin-bottom: var(--spacing-4); flex-wrap: wrap; align-items: flex-start; }
+  .demo-col { flex: 1; min-width: 300px; }
+
+  /* ===================== TOAST 全局提示 ===================== */
+  .toast {
+    display: inline-flex; align-items: center; gap: var(--spacing-3);
+    padding: var(--spacing-3) var(--spacing-4);
+    background: var(--color-bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    font-size: var(--font-size-md);
+    min-height: 46px;
+  }
+  .toast--success { border-left: 3px solid var(--color-success); }
+  .toast--error { border-left: 3px solid var(--color-error); }
+  .toast--warning { border-left: 3px solid var(--color-warning); }
+  .toast--info { border-left: 3px solid var(--color-info); }
+  .toast__icon { font-size: 16px; flex-shrink: 0; }
+  .toast__text { flex: 1; }
+  .toast__action { 
+    font-size: var(--font-size-sm); color: var(--color-primary); 
+    cursor: pointer; background: none; border: none; 
+    font-weight: var(--font-weight-medium); white-space: nowrap;
+  }
+  .toast__close {
+    background: none; border: none; cursor: pointer;
+    color: var(--color-text-tertiary); font-size: 14px; padding: 2px;
+  }
+
+  /* ===================== TOOLTIP 文字提示 ===================== */
+  .tooltip {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+  }
+  .tooltip__trigger {
+    text-decoration: underline dotted;
+    color: var(--color-primary);
+  }
+  .tooltip__content {
+    position: absolute;
+    bottom: 100%; left: 50%; transform: translateX(-50%);
+    background: var(--color-gray-900);
+    color: var(--color-text-white);
+    font-size: var(--font-size-xs);
+    padding: var(--spacing-1) var(--spacing-3);
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    margin-bottom: 6px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+  }
+  .tooltip__content::after {
+    content: ''; position: absolute;
+    top: 100%; left: 50%; transform: translateX(-50%);
+    border: 4px solid transparent;
+    border-top-color: var(--color-gray-900);
+  }
+  .tooltip:hover .tooltip__content { opacity: 1; }
+
+  /* ===================== TAG 标签 ===================== */
+  .tag-comp {
+    display: inline-flex; align-items: center;
+    height: 20px; padding: 0 var(--spacing-2);
+    font-size: var(--font-size-xs); font-weight: var(--font-weight-medium);
+    border-radius: var(--radius-round); line-height: 1;
+  }
+  .tag-comp--default { background: var(--color-gray-100); color: var(--color-text-secondary); }
+  .tag-comp--primary { background: var(--color-primary-bg); color: var(--color-primary); }
+  .tag-comp--success { background: var(--color-success-bg); color: var(--color-success); }
+  .tag-comp--warning { background: var(--color-warning-bg); color: #E17100; }
+  .tag-comp--error { background: var(--color-error-bg); color: var(--color-error); }
+  .tag-comp--closable { padding-right: 4px; }
+  .tag-comp__close {
+    margin-left: 4px; cursor: pointer; opacity: 0.5;
+    font-size: 10px; line-height: 1;
+  }
+  .tag-comp__close:hover { opacity: 1; }
+
+  /* ===================== PROGRESS 进度条 ===================== */
+  .progress { width: 100%; max-width: 400px; }
+  .progress__header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--spacing-2);
+    font-size: var(--font-size-sm);
+  }
+  .progress__label { color: var(--color-text-secondary); }
+  .progress__value { font-family: var(--font-family-number); color: var(--color-text-primary); }
+  .progress__bar {
+    width: 100%; height: 6px;
+    background: var(--color-border-light);
+    border-radius: var(--radius-round);
+    overflow: hidden;
+  }
+  .progress__fill {
+    height: 100%; border-radius: var(--radius-round);
+    background: var(--color-primary);
+    transition: width 0.3s ease;
+  }
+  .progress__fill--success { background: var(--color-success); }
+  .progress__fill--warning { background: var(--color-warning); }
+  .progress__fill--error { background: var(--color-error); }
+  .progress--sm .progress__bar { height: 4px; }
+  .progress--lg .progress__bar { height: 8px; }
+
+  /* 圆形进度 */
+  .progress-circle {
+    position: relative; display: inline-flex;
+    align-items: center; justify-content: center;
+  }
+  .progress-circle__svg {
+    transform: rotate(-90deg);
+  }
+  .progress-circle__bg {
+    fill: none; stroke: var(--color-border-light);
+  }
+  .progress-circle__fill {
+    fill: none; stroke: var(--color-primary);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.3s ease;
+  }
+  .progress-circle__text {
+    position: absolute; font-family: var(--font-family-number);
+    font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold);
+  }
+
+  /* ===================== TABS 标签页 ===================== */
+  .tabs {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+  .tabs__tab {
+    padding: var(--spacing-3) var(--spacing-5);
+    font-size: var(--font-size-md); font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary); cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color var(--transition-fast), border-color var(--transition-fast);
+    background: none; border-top: none; border-left: none; border-right: none;
+    font-family: var(--font-family-base);
+  }
+  .tabs__tab:hover { color: var(--color-primary); }
+  .tabs__tab--active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+  .tabs__content { padding: var(--spacing-5) 0; }
+
+  /* 卡片式 Tabs */
+  .tabs--card {
+    border-bottom: none; gap: var(--spacing-2);
+  }
+  .tabs--card .tabs__tab {
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    border-bottom: 1px solid var(--color-border-light);
+    background: var(--color-bg-card);
+  }
+  .tabs--card .tabs__tab--active {
+    background: var(--color-primary);
+    color: var(--color-text-white);
+    border-color: var(--color-primary);
+  }
+
+  /* ===================== TABLE 表格 ===================== */
+  .table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+  }
+  .table {
+    width: 100%; border-collapse: collapse;
+    font-size: var(--font-size-md);
+  }
+  .table thead {
+    background: var(--color-gray-50);
+  }
+  .table th {
+    text-align: left; padding: var(--spacing-3) var(--spacing-4);
+    font-weight: var(--font-weight-medium); color: var(--color-text-secondary);
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+  }
+  .table td {
+    padding: var(--spacing-3) var(--spacing-4);
+    border-bottom: 1px solid var(--color-border-light);
+    color: var(--color-text-primary);
+  }
+  .table tbody tr:hover { background: var(--color-bg-hover); }
+  .table tbody tr:last-child td { border-bottom: none; }
+  .table__sort {
+    display: inline-flex; align-items: center; gap: 2px; cursor: pointer;
+  }
+  .table__sort-icon { font-size: 10px; line-height: 1; }
+
+  /* ===================== RADIO / CHECKBOX ===================== */
+  .radio-group, .checkbox-group { display: flex; flex-direction: column; gap: var(--spacing-3); }
+  .radio, .checkbox {
+    display: inline-flex; align-items: center; gap: var(--spacing-2);
+    font-size: var(--font-size-md); cursor: pointer;
+  }
+  .radio__input, .checkbox__input {
+    width: 16px; height: 16px;
+    appearance: none; border: 1px solid var(--color-border-dark);
+    background: var(--color-white); cursor: pointer;
+    transition: all var(--transition-fast); flex-shrink: 0;
+  }
+  .radio__input { border-radius: 50%; }
+  .radio__input:checked {
+    border-color: var(--color-primary);
+    border-width: 5px;
+  }
+  .checkbox__input { border-radius: var(--radius-sm); }
+  .checkbox__input:checked {
+    background: var(--color-primary); border-color: var(--color-primary);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M13 4L6 12L3 9' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-size: 12px; background-position: center; background-repeat: no-repeat;
+  }
+  .radio__input:disabled, .checkbox__input:disabled {
+    background: var(--color-gray-50); cursor: not-allowed;
+  }
+
+  /* ===================== DIVIDER 分割线 ===================== */
+  .divider {
+    display: flex; align-items: center;
+    margin: var(--spacing-4) 0;
+    color: var(--color-text-tertiary);
+    font-size: var(--font-size-sm);
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1;
+    border-top: 1px solid var(--color-border-light);
+  }
+  .divider__text { padding: 0 var(--spacing-4); }
+  .divider--dashed::before, .divider--dashed::after { border-top-style: dashed; }
+  .divider--vertical {
+    display: inline-flex; flex-direction: column;
+    margin: 0 var(--spacing-3);
+  }
+  .divider--vertical::before, .divider--vertical::after {
+    border-top: none; border-left: 1px solid var(--color-border-light);
+    height: 12px;
+  }
+
+  /* ===================== DRAWER 抽屉 ===================== */
+  .drawer-demo {
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-card);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .drawer-demo__header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--spacing-4) var(--spacing-5);
+    border-bottom: 1px solid var(--color-border-light);
+  }
+  .drawer-demo__title { font-size: var(--font-size-lg); font-weight: var(--font-weight-medium); }
+  .drawer-demo__close {
+    width: 28px; height: 28px; border: none; background: none;
+    cursor: pointer; font-size: 18px; color: var(--color-text-tertiary);
+    border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;
+  }
+  .drawer-demo__close:hover { background: var(--color-bg-hover); }
+  .drawer-demo__body { padding: var(--spacing-5); }
+
+  /* ===================== EMPTY 空状态 ===================== */
+  .empty {
+    text-align: center; padding: var(--spacing-10) var(--spacing-6);
+  }
+  .empty__icon {
+    font-size: 64px; margin-bottom: var(--spacing-4);
+    opacity: 0.3; line-height: 1;
+  }
+  .empty__title {
+    font-size: var(--font-size-md); font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary); margin-bottom: var(--spacing-2);
+  }
+  .empty__desc {
+    font-size: var(--font-size-sm); color: var(--color-text-tertiary);
+    margin-bottom: var(--spacing-5); max-width: 300px; margin-left: auto; margin-right: auto;
+  }
+
+  /* ===================== SKELETON 骨架屏 ===================== */
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-gray-100) 25%, var(--color-gray-200) 50%, var(--color-gray-100) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+    border-radius: var(--radius-sm);
+  }
+  @keyframes skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .skeleton--text { height: 14px; margin-bottom: var(--spacing-2); }
+  .skeleton--title { height: 20px; width: 60%; margin-bottom: var(--spacing-3); }
+  .skeleton--avatar { width: 40px; height: 40px; border-radius: var(--radius-round); }
+  .skeleton--card { height: 100px; border-radius: var(--radius-lg); }
+
+  /* 对照表 */
+  table.comp { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); margin-top: var(--spacing-4); }
+  table.comp th { text-align: left; padding: var(--spacing-2) var(--spacing-3); color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border); }
+  table.comp td { padding: var(--spacing-2) var(--spacing-3); border-bottom: 1px solid var(--color-border-light); }
+</style>
+</head>
+<body>
+
+<h1>剩余组件</h1>
+<p style="color: var(--color-text-secondary); margin-bottom: var(--spacing-6);">
+  从 Figma 设计稿提取的其余组件 &nbsp;
+  <span class="tag tag--blue">Toast</span>
+  <span class="tag tag--green">Tabs</span>
+  <span class="tag tag--orange">Table</span>
+  <span class="tag tag--blue">Tag</span>
+  <span class="tag tag--green">Progress</span>
+  <span class="tag tag--orange">Radio</span>
+</p>
+
+<!-- ===================== TOAST ===================== -->
+<div class="section">
+  <h2>全局提示 / Toast <span class="tag tag--blue">Figma: 138×46px, 圆角8px</span></h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <h3>4 种语义类型</h3>
+      <div style="display: flex; flex-direction: column; gap: var(--spacing-3);">
+        <div class="toast toast--success">
+          <span class="toast__icon">✅</span>
+          <span class="toast__text">操作成功</span>
+          <button class="toast__close">✕</button>
+        </div>
+        <div class="toast toast--error">
+          <span class="toast__icon">❌</span>
+          <span class="toast__text">请先发布作品</span>
+          <button class="toast__action">去发布</button>
+          <button class="toast__close">✕</button>
+        </div>
+        <div class="toast toast--warning">
+          <span class="toast__icon">⚠️</span>
+          <span class="toast__text">部分数据可能未保存</span>
+          <button class="toast__close">✕</button>
+        </div>
+        <div class="toast toast--info">
+          <span class="toast__icon">ℹ️</span>
+          <span class="toast__text">这是一段信息提示文本</span>
+          <button class="toast__close">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TOOLTIP ===================== -->
+<div class="section">
+  <h2>文字提示 / Tooltip <span class="tag tag--green">Figma: 45×27px, 黑色背景</span></h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <div style="display: flex; gap: var(--spacing-6); align-items: center; padding: var(--spacing-4);">
+        <div class="tooltip">
+          <span class="tooltip__trigger">鼠标悬停查看提示</span>
+          <div class="tooltip__content">这是提示文字内容</div>
+        </div>
+        <div class="tooltip">
+          <span class="tooltip__trigger">数据指标说明</span>
+          <div class="tooltip__content" style="width: 160px; white-space: normal; text-align: left;">阅读量：文章被用户查看的次数</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TAG ===================== -->
+<div class="section">
+  <h2>标签 / Tag <span class="tag tag--orange">Figma: 64×20px, 圆角100px</span></h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <h3>基础标签</h3>
+      <div style="display: flex; gap: var(--spacing-2); flex-wrap: wrap; align-items: center;">
+        <span class="tag-comp tag-comp--default">默认</span>
+        <span class="tag-comp tag-comp--primary">审核中</span>
+        <span class="tag-comp tag-comp--success">已完成</span>
+        <span class="tag-comp tag-comp--warning">待处理</span>
+        <span class="tag-comp tag-comp--error">已拒绝</span>
+      </div>
+      <h3>可关闭标签</h3>
+      <div style="display: flex; gap: var(--spacing-2); flex-wrap: wrap; align-items: center;">
+        <span class="tag-comp tag-comp--primary tag-comp--closable">科技 <span class="tag-comp__close">✕</span></span>
+        <span class="tag-comp tag-comp--success tag-comp--closable">财经 <span class="tag-comp__close">✕</span></span>
+        <span class="tag-comp tag-comp--default tag-comp--closable">教育 <span class="tag-comp__close">✕</span></span>
+        <span class="tag-comp tag-comp--warning tag-comp--closable">娱乐 <span class="tag-comp__close">✕</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PROGRESS ===================== -->
+<div class="section">
+  <h2>进度条 / Progress <span class="tag tag--blue">Figma: 214×4px / 475×6px</span></h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <h3>线形进度条</h3>
+      <div style="display: flex; flex-direction: column; gap: var(--spacing-4);">
+        <div class="progress">
+          <div class="progress__header">
+            <span class="progress__label">文章发布进度</span>
+            <span class="progress__value">60%</span>
+          </div>
+          <div class="progress__bar">
+            <div class="progress__fill" style="width: 60%;"></div>
+          </div>
+        </div>
+        <div class="progress progress--lg">
+          <div class="progress__header">
+            <span class="progress__label">数据加载中</span>
+            <span class="progress__value">80%</span>
+          </div>
+          <div class="progress__bar">
+            <div class="progress__fill progress__fill--success" style="width: 80%;"></div>
+          </div>
+        </div>
+        <div class="progress progress--sm">
+          <div class="progress__header">
+            <span class="progress__label">信用分</span>
+            <span class="progress__value">35/100</span>
+          </div>
+          <div class="progress__bar">
+            <div class="progress__fill progress__fill--warning" style="width: 35%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="demo-col">
+      <h3>圆形进度</h3>
+      <div style="display: flex; gap: var(--spacing-6); align-items: center;">
+        <div class="progress-circle">
+          <svg class="progress-circle__svg" width="80" height="80">
+            <circle class="progress-circle__bg" cx="40" cy="40" r="34" stroke-width="6"/>
+            <circle class="progress-circle__fill" cx="40" cy="40" r="34" stroke-width="6" stroke-dasharray="213.6" stroke-dashoffset="85.4"/>
+          </svg>
+          <span class="progress-circle__text">60%</span>
+        </div>
+        <div class="progress-circle">
+          <svg class="progress-circle__svg" width="80" height="80">
+            <circle class="progress-circle__bg" cx="40" cy="40" r="34" stroke-width="6"/>
+            <circle class="progress-circle__fill" cx="40" cy="40" r="34" stroke-width="6" stroke-dasharray="213.6" stroke-dashoffset="42.7" style="stroke: var(--color-success);"/>
+          </svg>
+          <span class="progress-circle__text">80%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TABS ===================== -->
+<div class="section">
+  <h2>标签页 / Tabs</h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <h3>下划线样式</h3>
+      <div class="tabs">
+        <button class="tabs__tab tabs__tab--active">数据概览</button>
+        <button class="tabs__tab">文章分析</button>
+        <button class="tabs__tab">粉丝画像</button>
+        <button class="tabs__tab">收益报告</button>
+      </div>
+      <div class="tabs__content">
+        <p style="color: var(--color-text-secondary);">数据概览面板内容...</p>
+      </div>
+    </div>
+    <div class="demo-col">
+      <h3>卡片样式</h3>
+      <div class="tabs tabs--card">
+        <button class="tabs__tab tabs__tab--active">全部</button>
+        <button class="tabs__tab">已发布</button>
+        <button class="tabs__tab">草稿</button>
+        <button class="tabs__tab">审核中</button>
+      </div>
+      <div class="tabs__content">
+        <p style="color: var(--color-text-secondary);">全部文章列表...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TABLE ===================== -->
+<div class="section">
+  <h2>表格 / Table <span class="tag tag--green">Figma: 5400×550px, 圆角2px</span></h2>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>文章标题</th>
+          <th>分类</th>
+          <th><span class="table__sort">阅读量 <span class="table__sort-icon">▼</span></span></th>
+          <th>推荐量</th>
+          <th>互动率</th>
+          <th>状态</th>
+          <th>发布时间</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>AI 技术趋势分析 2026</td>
+          <td>科技</td>
+          <td>1,234</td>
+          <td>8,920</td>
+          <td>4.2%</td>
+          <td><span class="tag-comp tag-comp--success">已发布</span></td>
+          <td>2026-06-01</td>
+        </tr>
+        <tr>
+          <td>基金投资入门指南</td>
+          <td>财经</td>
+          <td>892</td>
+          <td>6,540</td>
+          <td>3.1%</td>
+          <td><span class="tag-comp tag-comp--success">已发布</span></td>
+          <td>2026-05-30</td>
+        </tr>
+        <tr>
+          <td>在线教育平台的未来</td>
+          <td>教育</td>
+          <td>2,156</td>
+          <td>12,400</td>
+          <td>5.8%</td>
+          <td><span class="tag-comp tag-comp--primary">审核中</span></td>
+          <td>2026-06-03</td>
+        </tr>
+        <tr>
+          <td>2026 年影视行业新趋势</td>
+          <td>娱乐</td>
+          <td>567</td>
+          <td>3,210</td>
+          <td>2.4%</td>
+          <td><span class="tag-comp tag-comp--warning">草稿</span></td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== RADIO + CHECKBOX ===================== -->
+<div class="section">
+  <h2>单选 / 多选 <span class="tag tag--blue">Figma: 16×16px</span></h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <h3>Radio 单选框</h3>
+      <div class="radio-group">
+        <label class="radio">
+          <input class="radio__input" type="radio" name="demo-radio" checked>
+          <span>选项 1（默认选中）</span>
+        </label>
+        <label class="radio">
+          <input class="radio__input" type="radio" name="demo-radio">
+          <span>选项 2</span>
+        </label>
+        <label class="radio">
+          <input class="radio__input" type="radio" name="demo-radio">
+          <span>选项 3</span>
+        </label>
+        <label class="radio">
+          <input class="radio__input" type="radio" name="demo-radio" disabled>
+          <span style="color: var(--color-text-tertiary);">选项 4（禁用）</span>
+        </label>
+      </div>
+    </div>
+    <div class="demo-col">
+      <h3>Checkbox 多选框</h3>
+      <div class="checkbox-group">
+        <label class="checkbox">
+          <input class="checkbox__input" type="checkbox" checked>
+          <span>科技</span>
+        </label>
+        <label class="checkbox">
+          <input class="checkbox__input" type="checkbox" checked>
+          <span>财经</span>
+        </label>
+        <label class="checkbox">
+          <input class="checkbox__input" type="checkbox">
+          <span>教育</span>
+        </label>
+        <label class="checkbox">
+          <input class="checkbox__input" type="checkbox" disabled>
+          <span style="color: var(--color-text-tertiary);">娱乐（禁用）</span>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DIVIDER ===================== -->
+<div class="section">
+  <h2>分割线 / Divider</h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <div class="divider"><span class="divider__text">居中文字</span></div>
+      <div class="divider divider--dashed"><span class="divider__text">虚线分割</span></div>
+      <div class="divider"></div>
+      <div style="display: flex; align-items: center;">
+        <span>左侧</span>
+        <div class="divider divider--vertical"></div>
+        <span>右侧</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DRAWER ===================== -->
+<div class="section">
+  <h2>抽屉 / Drawer <span class="tag tag--orange">Figma: 展开抽屉</span></h2>
+  <div class="drawer-demo" style="max-width: 400px;">
+    <div class="drawer-demo__header">
+      <span class="drawer-demo__title">详情面板</span>
+      <button class="drawer-demo__close">✕</button>
+    </div>
+    <div class="drawer-demo__body">
+      <div class="card" style="padding: var(--spacing-4); margin-bottom: var(--spacing-3);">
+        <div style="font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); margin-bottom: var(--spacing-1);">文章标题</div>
+        <div style="font-size: var(--font-size-md);">AI 技术趋势分析 2026</div>
+      </div>
+      <div class="card" style="padding: var(--spacing-4); margin-bottom: var(--spacing-3);">
+        <div style="font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); margin-bottom: var(--spacing-1);">阅读量</div>
+        <div style="font-size: var(--font-size-3xl); font-family: var(--font-family-number); font-weight: var(--font-weight-semibold); color: var(--color-primary);">1,234</div>
+      </div>
+      <div style="margin-top: var(--spacing-4); display: flex; gap: var(--spacing-3);">
+        <button class="btn btn--primary btn--sm" style="min-width: auto;">编辑</button>
+        <button class="btn btn--ghost btn--sm" style="min-width: auto;">删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== EMPTY ===================== -->
+<div class="section">
+  <h2>空状态 / Empty <span class="tag tag--blue">Figma: 120×154px</span></h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <div class="card" style="max-width: 360px;">
+        <div class="empty">
+          <div class="empty__icon">📝</div>
+          <div class="empty__title">暂无数据</div>
+          <div class="empty__desc">还没有任何内容，点击下方按钮开始创建吧</div>
+          <button class="btn btn--primary btn--sm" style="min-width: auto;">立即创建</button>
+        </div>
+      </div>
+    </div>
+    <div class="demo-col">
+      <div class="card" style="max-width: 360px;">
+        <div class="empty">
+          <div class="empty__icon">🔍</div>
+          <div class="empty__title">暂无搜索结果</div>
+          <div class="empty__desc">未找到匹配的内容，试试换个关键词</div>
+          <button class="btn btn--outline btn--sm" style="min-width: auto;">返回首页</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SKELETON ===================== -->
+<div class="section">
+  <h2>骨架屏 / Skeleton</h2>
+  <div class="demo-row">
+    <div class="demo-col">
+      <div style="display: flex; gap: var(--spacing-4); padding: var(--spacing-4);">
+        <div class="skeleton skeleton--avatar"></div>
+        <div style="flex: 1;">
+          <div class="skeleton skeleton--title"></div>
+          <div class="skeleton skeleton--text" style="width: 100%;"></div>
+          <div class="skeleton skeleton--text" style="width: 80%;"></div>
+          <div class="skeleton skeleton--text" style="width: 60%;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="demo-col">
+      <div class="skeleton skeleton--card"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 对照表 ===================== -->
+<div class="section">
+  <h2>🔍 与 Figma 设计稿对照</h2>
+  <table class="comp">
+    <thead>
+      <tr><th>Figma 组件</th><th>设计规格</th><th>实现状态</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Toast 全局提示</td><td>138×46px, 圆角8px, 白色背景, 阴影</td><td>✅</td></tr>
+      <tr><td>Tooltip 文字提示</td><td>45×27px, 黑色背景</td><td>✅</td></tr>
+      <tr><td>@component&lt;Tag&gt;</td><td>64×20px, 圆角100px, #F0F5FF</td><td>✅</td></tr>
+      <tr><td>ProgressBar</td><td>214×4px / 475×6px, 圆角10px</td><td>✅</td></tr>
+      <tr><td>Table</td><td>5400×550px, 圆角2px, 含 Table/Cell 子组件</td><td>✅</td></tr>
+      <tr><td>Radio 单选框</td><td>16×16px, 白色背景</td><td>✅</td></tr>
+      <tr><td>Card Index Dividers</td><td>72×72px</td><td>✅</td></tr>
+      <tr><td>展开抽屉</td><td>1280×900px, 背景 #F2F4F7</td><td>✅</td></tr>
+      <tr><td>@component&lt;Empty&gt;</td><td>120×154px</td><td>✅</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>

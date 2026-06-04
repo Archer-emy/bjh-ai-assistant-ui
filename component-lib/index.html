@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>百家号AI助手 — 组件库总览</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-family-base); background: var(--color-bg-page); color: var(--color-text-primary); padding: var(--spacing-8); line-height: var(--line-height-normal); }
+  h1 { font-size: var(--font-size-4xl); font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-1); }
+  h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-medium); margin-top: var(--spacing-8); margin-bottom: var(--spacing-4); color: var(--color-text-secondary); }
+  .section { background: var(--color-bg-card); border-radius: var(--radius-lg); padding: var(--spacing-6); margin-bottom: var(--spacing-6); }
+  .tag { display: inline-block; font-size: var(--font-size-xs); padding: 2px 6px; border-radius: var(--radius-sm); font-weight: var(--font-weight-medium); margin-right: var(--spacing-1); }
+  .tag--blue { background: var(--color-primary-bg); color: var(--color-primary); }
+  .tag--green { background: var(--color-success-bg); color: var(--color-success); }
+  
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--spacing-4); }
+  .card-link {
+    display: block;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-5);
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+  }
+  .card-link:hover { box-shadow: var(--shadow-md); border-color: var(--color-primary); }
+  .card-link__title { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-2); display: flex; align-items: center; gap: var(--spacing-2); }
+  .card-link__desc { font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: var(--spacing-3); }
+  .card-link__tags { display: flex; gap: var(--spacing-1); flex-wrap: wrap; }
+
+  .summary-box {
+    background: var(--color-primary-bg);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-5) var(--spacing-6);
+    margin-bottom: var(--spacing-6);
+    display: flex; gap: var(--spacing-8); align-items: center;
+  }
+  .summary-box__number { font-family: var(--font-family-number); font-size: 48px; font-weight: var(--font-weight-semibold); color: var(--color-primary); }
+  .summary-box__label { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+
+  .badge { font-size: var(--font-size-xs); background: var(--color-success-bg); color: var(--color-success); padding: 2px 8px; border-radius: var(--radius-round); }
+</style>
+</head>
+<body>
+
+<h1>百家号AI助手 组件库</h1>
+<p style="color: var(--color-text-secondary); margin-bottom: var(--spacing-6);">
+  基于 Figma 设计稿「百家号AI助手-交付版本」构建
+</p>
+
+<div class="summary-box">
+  <div style="text-align: center;">
+    <div class="summary-box__number">23</div>
+    <div class="summary-box__label">组件总数</div>
+  </div>
+  <div style="text-align: center;">
+    <div class="summary-box__number">9</div>
+    <div class="summary-box__label">预览页面</div>
+  </div>
+  <div style="text-align: center;">
+    <div class="summary-box__number">9/9</div>
+    <div class="summary-box__label">首页节点沉淀</div>
+  </div>
+  <div style="text-align: center;">
+    <div class="summary-box__number">1:1</div>
+    <div class="summary-box__label">设计稿还原</div>
+  </div>
+</div>
+
+<div class="grid">
+  <a href="tokens-preview.html" class="card-link">
+    <div class="card-link__title"><span>🎨</span> Design Tokens</div>
+    <div class="card-link__desc">颜色、字体、间距、圆角、阴影等全局样式变量，所有组件的基础</div>
+    <div class="card-link__tags">
+      <span class="tag tag--blue">tokens.css</span>
+      <span class="tag tag--green">20+ 颜色</span>
+    </div>
+  </a>
+
+  <a href="button-preview.html" class="card-link">
+    <div class="card-link__title"><span>🔘</span> Button 按钮</div>
+    <div class="card-link__desc">7 种变体，4 种尺寸，5 种状态</div>
+    <div class="card-link__tags">
+      <span class="tag tag--blue">Figma: 320×40px</span>
+      <span class="tag tag--green">圆角 6px</span>
+    </div>
+  </a>
+
+  <a href="input-preview.html" class="card-link">
+    <div class="card-link__title"><span>⌨️</span> Input 输入框</div>
+    <div class="card-link__desc">Input / Textarea / InputNumber / Select / Search / Affix</div>
+    <div class="card-link__tags">
+      <span class="tag tag--blue">Figma: 662×40px</span>
+      <span class="tag tag--green">圆角 8px</span>
+    </div>
+  </a>
+
+  <a href="composite-preview.html" class="card-link">
+    <div class="card-link__title"><span>🧩</span> 复合组件</div>
+    <div class="card-link__desc">Card / ChatBubble / ChatLayout / Modal / Popover / Notification / Badge</div>
+    <div class="card-link__tags">
+      <span class="tag tag--blue">对话布局</span>
+      <span class="tag tag--green">记忆弹窗</span>
+    </div>
+  </a>
+
+  <a href="remaining-preview.html" class="card-link">
+    <div class="card-link__title"><span>📦</span> 基础组件</div>
+    <div class="card-link__desc">Toast / Tabs / Table / Tag / Progress / Radio / Checkbox / Divider / Drawer / Empty / Skeleton</div>
+    <div class="card-link__tags">
+      <span class="tag tag--blue">11 个组件</span>
+      <span class="tag tag--green">全部完成</span>
+    </div>
+  </a>
+
+  <a href="home-page.html" class="card-link" style="border-color: var(--color-primary); border-width: 2px;">
+    <div class="card-link__title"><span>🏠</span> 首页 <span class="badge">NEW</span></div>
+    <div class="card-link__desc">完整首页实现，按 Figma 节点逐一沉淀（左侧290px + 右侧902px 布局）</div>
+    <div class="card-link__tags">
+      <span class="tag tag--green">Figma: ✅对话</span>
+      <span class="tag tag--blue">9个节点</span>
+    </div>
+  </a>
+
+  <a href="node-checklist.html" class="card-link">
+    <div class="card-link__title"><span>📋</span> 节点沉淀清单</div>
+    <div class="card-link__desc">Figma 节点 → 组件/页面 的完整映射清单，追踪沉淀进度</div>
+    <div class="card-link__tags">
+      <span class="tag tag--blue">5个Figma页面</span>
+      <span class="tag tag--orange">待沉淀</span>
+    </div>
+  </a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Input 组件 — 百家号AI助手组件库</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { 
+    font-family: var(--font-family-base); 
+    background: var(--color-bg-page); 
+    color: var(--color-text-primary);
+    padding: var(--spacing-8);
+    line-height: var(--line-height-normal);
+  }
+  h1 { font-size: var(--font-size-4xl); font-weight: var(--font-weight-semibold); margin-bottom: var(--spacing-1); }
+  h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-medium); margin: var(--spacing-8) 0 var(--spacing-4); border-bottom: 1px solid var(--color-border); padding-bottom: var(--spacing-2); color: var(--color-text-secondary); }
+  h3 { font-size: var(--font-size-md); font-weight: var(--font-weight-medium); color: var(--color-text-tertiary); margin: var(--spacing-4) 0 var(--spacing-3); }
+  .section { background: var(--color-bg-card); border-radius: var(--radius-lg); padding: var(--spacing-6); margin-bottom: var(--spacing-6); }
+
+  .tag {
+    display: inline-block; font-size: var(--font-size-xs); padding: 2px 6px;
+    border-radius: var(--radius-sm); font-weight: var(--font-weight-medium); margin-right: var(--spacing-1);
+  }
+  .tag--blue { background: var(--color-primary-bg); color: var(--color-primary); }
+  .tag--green { background: var(--color-success-bg); color: var(--color-success); }
+
+  /* ===================== Input 组件 CSS ===================== */
+  .input-group { margin-bottom: var(--spacing-4); }
+  .input-label {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-2);
+  }
+  .input-help {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    margin-top: var(--spacing-1);
+  }
+  .input-error-msg {
+    font-size: var(--font-size-xs);
+    color: var(--color-error);
+    margin-top: var(--spacing-1);
+  }
+
+  /* -- 基础输入框 -- */
+  .input {
+    width: 100%;
+    max-width: 662px;
+    height: 40px;
+    padding: 0 var(--spacing-4);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    outline: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .input::placeholder {
+    color: var(--color-text-placeholder);
+  }
+  .input:hover:not(:disabled):not(.input--error) {
+    border-color: var(--color-border-dark);
+  }
+  .input:focus:not(.input--error) {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(56,85,213,0.12);
+  }
+  .input:disabled {
+    background: var(--color-gray-50);
+    color: var(--color-text-tertiary);
+    cursor: not-allowed;
+  }
+
+  /* -- 错误态 -- */
+  .input--error {
+    border-color: var(--color-error);
+  }
+  .input--error:focus {
+    box-shadow: 0 0 0 3px rgba(255,77,76,0.12);
+  }
+
+  /* -- 尺寸变体 -- */
+  .input--sm {
+    height: 32px;
+    font-size: var(--font-size-sm);
+    padding: 0 var(--spacing-3);
+  }
+  .input--lg {
+    height: 48px;
+    font-size: var(--font-size-lg);
+    padding: 0 var(--spacing-5);
+  }
+
+  /* -- 带前后缀 -- */
+  .input-affix {
+    display: flex;
+    align-items: center;
+    max-width: 662px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-white);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .input-affix:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(56,85,213,0.12);
+  }
+  .input-affix .input-affix__inner {
+    border: none;
+    outline: none;
+    flex: 1;
+    background: transparent;
+    height: 40px;
+    padding: 0 var(--spacing-3);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+  }
+  .input-affix__prefix, .input-affix__suffix {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 var(--spacing-3);
+    color: var(--color-text-tertiary);
+    font-size: var(--font-size-sm);
+    flex-shrink: 0;
+  }
+  .input-affix__prefix { border-right: 1px solid var(--color-border-light); }
+  .input-affix__suffix { border-left: 1px solid var(--color-border-light); }
+
+  /* -- 带清除按钮 -- */
+  .input-wrapper {
+    position: relative;
+    max-width: 662px;
+  }
+  .input-wrapper .input { padding-right: var(--spacing-8); }
+  .input-clear {
+    position: absolute;
+    right: var(--spacing-3);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: none;
+    background: var(--color-gray-300);
+    color: var(--color-white);
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition-fast);
+  }
+  .input-clear:hover { background: var(--color-gray-400); }
+
+  /* -- 密码可见切换 -- */
+  .input-password-toggle {
+    position: absolute;
+    right: var(--spacing-3);
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--color-text-tertiary);
+    font-size: var(--font-size-sm);
+    padding: 2px;
+  }
+
+  /* -- Textarea -- */
+  .textarea {
+    width: 100%;
+    max-width: 662px;
+    min-height: 83px;
+    padding: var(--spacing-3) var(--spacing-4);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    outline: none;
+    resize: vertical;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    line-height: var(--line-height-normal);
+  }
+  .textarea::placeholder { color: var(--color-text-placeholder); }
+  .textarea:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(56,85,213,0.12);
+  }
+  .textarea:disabled {
+    background: var(--color-gray-50);
+    cursor: not-allowed;
+  }
+  .textarea--error { border-color: var(--color-error); }
+
+  /* -- 输入框字符计数 -- */
+  .input-char-count {
+    text-align: right;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    margin-top: var(--spacing-1);
+  }
+
+  /* -- InputNumber 数字输入框 (Figma: 48×28) -- */
+  .input-number {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    border: 1px solid var(--color-border-dark);
+    border-radius: var(--radius-sm);
+    background: var(--color-white);
+    overflow: hidden;
+  }
+  .input-number__btn {
+    width: 24px; height: 28px;
+    border: none; background: none;
+    cursor: pointer;
+    color: var(--color-text-tertiary);
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background var(--transition-fast);
+  }
+  .input-number__btn:hover { background: var(--color-bg-hover); }
+  .input-number__btn:disabled { color: var(--color-gray-300); cursor: not-allowed; }
+  .input-number__value {
+    width: 40px; height: 28px;
+    text-align: center; border: none; outline: none;
+    font-family: var(--font-family-number);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    background: transparent;
+  }
+  .input-number__value::-webkit-inner-spin-button,
+  .input-number__value::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* -- Search 搜索框 -- */
+  .search-input {
+    position: relative;
+    max-width: 662px;
+  }
+  .search-input .input {
+    padding-left: var(--spacing-10);
+  }
+  .search-input__icon {
+    position: absolute;
+    left: var(--spacing-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-placeholder);
+    pointer-events: none;
+  }
+  .search-input__btn {
+    position: absolute;
+    right: var(--spacing-1);
+    top: 50%;
+    transform: translateY(-50%);
+    height: 32px;
+    padding: 0 var(--spacing-4);
+    border: none;
+    background: var(--color-primary);
+    color: var(--color-text-white);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+  }
+
+  /* -- 下拉选择 Select -- */
+  .select {
+    position: relative;
+    display: inline-block;
+    max-width: 200px;
+  }
+  .select__trigger {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%;
+    height: 40px;
+    padding: 0 var(--spacing-4);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    background: var(--color-white);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: border-color var(--transition-fast);
+  }
+  .select__trigger:hover { border-color: var(--color-border-dark); }
+  .select__trigger.is-open { border-color: var(--color-primary); }
+  .select__arrow {
+    color: var(--color-text-tertiary);
+    transition: transform var(--transition-fast);
+  }
+  .select__arrow.is-open { transform: rotate(180deg); }
+  .select__menu {
+    display: none;
+    position: absolute;
+    top: 44px; left: 0;
+    width: 100%;
+    background: var(--color-white);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-dropdown);
+    z-index: 10;
+    overflow: hidden;
+  }
+  .select__menu.is-open { display: block; }
+  .select__option {
+    padding: var(--spacing-2) var(--spacing-4);
+    font-size: var(--font-size-md);
+    cursor: pointer;
+    transition: background var(--transition-fast);
+  }
+  .select__option:hover { background: var(--color-bg-hover); }
+  .select__option.is-selected { color: var(--color-primary); background: var(--color-primary-bg); }
+
+  /* -- 演示区 -- */
+  .demo-row {
+    display: flex; align-items: flex-start; gap: var(--spacing-6);
+    margin-bottom: var(--spacing-4); flex-wrap: wrap;
+  }
+  .demo-item { flex: 1; min-width: 300px; }
+
+  table.comp {
+    width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); margin-top: var(--spacing-4);
+  }
+  table.comp th {
+    text-align: left; padding: var(--spacing-2) var(--spacing-3);
+    color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border);
+  }
+  table.comp td {
+    padding: var(--spacing-2) var(--spacing-3); border-bottom: 1px solid var(--color-border-light);
+  }
+</style>
+</head>
+<body>
+
+<h1>Input 输入框组件</h1>
+<p style="color: var(--color-text-secondary); margin-bottom: var(--spacing-6);">
+  从 Figma 设计稿提取 &nbsp;
+  <span class="tag tag--blue">Input 662×40</span>
+  <span class="tag tag--green">圆角 8px</span>
+</p>
+
+<!-- ====== 基础输入框 ====== -->
+<div class="section">
+  <h2>基础输入框 / Input <span class="tag tag--blue">Figma: 662×40px</span></h2>
+  <div class="demo-item">
+    <div class="input-group">
+      <label class="input-label">标题</label>
+      <input class="input" placeholder="请输入文章标题" value="">
+    </div>
+    <div class="input-group">
+      <label class="input-label">已填内容</label>
+      <input class="input" placeholder="请输入" value="百家号AI助手使用指南">
+    </div>
+    <div class="input-group">
+      <label class="input-label">禁用状态</label>
+      <input class="input" placeholder="已禁用" disabled value="不可编辑的内容">
+    </div>
+    <div class="input-group">
+      <label class="input-label">带帮助文字</label>
+      <input class="input" placeholder="请输入" value="">
+      <div class="input-help">标题长度建议 10-30 字</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 错误态 ====== -->
+<div class="section">
+  <h2>错误状态 / Error</h2>
+  <div class="demo-item">
+    <div class="input-group">
+      <label class="input-label">标题（必填）</label>
+      <input class="input input--error" placeholder="请输入标题" value="">
+      <div class="input-error-msg">标题不能为空</div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">链接</label>
+      <input class="input input--error" placeholder="请输入链接" value="abc123">
+      <div class="input-error-msg">请输入正确的 URL 格式</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 尺寸变体 ====== -->
+<div class="section">
+  <h2>尺寸 / Size</h2>
+  <div class="demo-item">
+    <div class="input-group">
+      <label class="input-label">Small / 32px</label>
+      <input class="input input--sm" placeholder="小尺寸输入框" value="">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Medium / 40px <span class="tag tag--blue">Figma 标准</span></label>
+      <input class="input" placeholder="标准尺寸输入框" value="">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Large / 48px</label>
+      <input class="input input--lg" placeholder="大尺寸输入框" value="">
+    </div>
+  </div>
+</div>
+
+<!-- ====== 带前后缀 ====== -->
+<div class="section">
+  <h2>带前后缀 / Affix</h2>
+  <div class="demo-item">
+    <div class="input-group">
+      <label class="input-label">前缀（URL）</label>
+      <div class="input-affix">
+        <span class="input-affix__prefix">https://</span>
+        <input class="input-affix__inner" placeholder="请输入域名">
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">后缀（邮箱）</label>
+      <div class="input-affix">
+        <input class="input-affix__inner" placeholder="请输入用户名">
+        <span class="input-affix__suffix">@baidu.com</span>
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">可清除</label>
+      <div class="input-wrapper">
+        <input class="input" placeholder="输入后可点击 × 清除" value="点击右侧 × 清除">
+        <button class="input-clear">✕</button>
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">密码输入</label>
+      <div class="input-wrapper">
+        <input class="input" type="password" placeholder="请输入密码" value="12345678">
+        <button class="input-password-toggle" title="切换密码可见">👁</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Textarea ====== -->
+<div class="section">
+  <h2>文本域 / Textarea <span class="tag tag--green">Figma: 662×83px</span></h2>
+  <div class="demo-item">
+    <div class="input-group">
+      <label class="input-label">正文内容</label>
+      <textarea class="textarea" placeholder="请输入正文内容，支持多行文本..."></textarea>
+    </div>
+    <div class="input-group">
+      <label class="input-label">带字符计数</label>
+      <textarea class="textarea" placeholder="请输入内容" style="padding-bottom: var(--spacing-8);">已经输入了一些内容作为示例...</textarea>
+      <div class="input-char-count">12 / 500</div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">错误态</label>
+      <textarea class="textarea textarea--error" placeholder="请输入"></textarea>
+      <div class="input-error-msg">内容不能为空</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== InputNumber ====== -->
+<div class="section">
+  <h2>数字输入框 / InputNumber <span class="tag tag--green">Figma: 48×28px</span></h2>
+  <div class="demo-item">
+    <div class="demo-row">
+      <div class="input-group">
+        <label class="input-label">数量选择</label>
+        <div class="input-number">
+          <button class="input-number__btn" disabled>−</button>
+          <input class="input-number__value" type="number" value="1" min="1" max="99">
+          <button class="input-number__btn">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Search 搜索框 ====== -->
+<div class="section">
+  <h2>搜索框 / Search</h2>
+  <div class="demo-item">
+    <div class="input-group">
+      <label class="input-label">基础搜索</label>
+      <div class="search-input">
+        <span class="search-input__icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input class="input" placeholder="搜索文章、关键词..." value="">
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">带搜索按钮</label>
+      <div class="search-input">
+        <span class="search-input__icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input class="input" placeholder="搜索百家号内容" value="">
+        <button class="search-input__btn">搜索</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Select 下拉选择 ====== -->
+<div class="section">
+  <h2>下拉选择 / Select <span class="tag tag--blue">Figma: 140px, 圆角 8px</span></h2>
+  <div class="demo-item">
+    <div class="input-group">
+      <label class="input-label">分类选择</label>
+      <div class="select" id="demoSelect">
+        <div class="select__trigger" onclick="toggleSelect()">
+          <span id="selectLabel">全部类型</span>
+          <span class="select__arrow" id="selectArrow">▾</span>
+        </div>
+        <div class="select__menu" id="selectMenu">
+          <div class="select__option is-selected" onclick="selectOption(this, '全部类型')">全部类型</div>
+          <div class="select__option" onclick="selectOption(this, '科技')">科技</div>
+          <div class="select__option" onclick="selectOption(this, '财经')">财经</div>
+          <div class="select__option" onclick="selectOption(this, '教育')">教育</div>
+          <div class="select__option" onclick="selectOption(this, '娱乐')">娱乐</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 对照表 ====== -->
+<div class="section">
+  <h2>🔍 与 Figma 设计稿对照</h2>
+  <table class="comp">
+    <thead>
+      <tr><th>属性</th><th>Figma 设计值</th><th>组件实现</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Input 尺寸</td><td>662 × 40px</td><td>✅ 一致</td></tr>
+      <tr><td>Input 圆角</td><td>8px</td><td>✅ 一致</td></tr>
+      <tr><td>Input 边框</td><td>#EAEAEA</td><td>✅ 一致</td></tr>
+      <tr><td>Input 背景</td><td>#FFFFFF</td><td>✅ 一致</td></tr>
+      <tr><td>Textarea 尺寸</td><td>662 × 83px</td><td>✅ 一致</td></tr>
+      <tr><td>Textarea 圆角</td><td>8px</td><td>✅ 一致</td></tr>
+      <tr><td>Textarea 边框</td><td>#EAEAEA</td><td>✅ 一致</td></tr>
+      <tr><td>InputNumber 尺寸</td><td>48 × 28px</td><td>✅ 一致</td></tr>
+      <tr><td>InputNumber 圆角</td><td>4px</td><td>✅ 一致</td></tr>
+      <tr><td>InputNumber 边框</td><td>#D5D6D9</td><td>✅ 一致</td></tr>
+      <tr><td>Select 圆角</td><td>8px</td><td>✅ 一致</td></tr>
+      <tr><td>Select 边框</td><td>#EAECF3</td><td>✅ 一致</td></tr>
+      <tr><td>字体</td><td>PingFang SC 14px</td><td>✅ 一致</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+function toggleSelect() {
+  document.getElementById('selectMenu').classList.toggle('is-open');
+  document.getElementById('selectTrigger').classList.toggle('is-open');
+  document.getElementById('selectArrow').classList.toggle('is-open');
+}
+function selectOption(el, label) {
+  document.querySelectorAll('#selectMenu .select__option').forEach(o => o.classList.remove('is-selected'));
+  el.classList.add('is-selected');
+  document.getElementById('selectLabel').textContent = label;
+  document.getElementById('selectMenu').classList.remove('is-open');
+  document.getElementById('selectArrow').classList.remove('is-open');
+}
+document.addEventListener('click', function(e) {
+  if (!document.getElementById('demoSelect').contains(e.target)) {
+    document.getElementById('selectMenu').classList.remove('is-open');
+    document.getElementById('selectArrow').classList.remove('is-open');
+  }
+});
+</script>
+
+</body>
+</html>

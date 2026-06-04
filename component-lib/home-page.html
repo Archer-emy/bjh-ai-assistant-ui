@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>百家号AI助手 — 首页完整实现</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font-family-base); background: var(--color-bg-page); color: var(--color-text-primary); line-height: var(--line-height-normal); }
+
+  /* ===== 页面布局 ===== */
+  .page {
+    display: flex; flex-direction: column;
+    max-width: 1440px; margin: 0 auto;
+    min-height: 100vh; background: var(--color-bg-page);
+  }
+  .page__top-bg { background: #F7F8F9; height: 300px; position: absolute; top: 0; left: 0; right: 0; z-index: 0; }
+
+  .page__body {
+    position: relative; z-index: 1;
+    display: flex; gap: 16px;
+    padding: 16px; flex: 1;
+  }
+
+  /* ===== 左侧栏 ===== */
+  .sidebar { width: 290px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
+
+  /* ===== 主区域 ===== */
+  .main { flex: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  /* ===== 页脚 ===== */
+  .footer {
+    text-align: center; padding: 16px 0;
+    font-size: var(--font-size-xs); color: var(--color-text-tertiary);
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+
+  /* ===== 通用卡片 ===== */
+  .card {
+    background: #FFFFFF; border-radius: 16px;
+    padding: 16px; overflow: hidden;
+  }
+  .card--border { border: 1px solid #969696; }
+
+  /* ===== 侧边栏卡片 ===== */
+  .sidebar-card { background: #FFFFFF; border-radius: 16px; padding: 16px; }
+  .sidebar-card__title { font-size: 16px; font-weight: 500; color: #242529; margin-bottom: 12px; }
+  .sidebar-card__more { font-size: 12px; color: #9296A6; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+  /* ===== 学习课程卡片 ===== */
+  .course-item {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .course-item__img {
+    width: 110px; height: 60px; border-radius: 4px;
+    background: linear-gradient(135deg, #8BA4F0, #6A4CFF);
+    flex-shrink: 0;
+  }
+  .course-item__info { flex: 1; min-width: 0; }
+  .course-item__title {
+    font-size: 14px; font-weight: 400; color: #242529;
+    line-height: 1.3; margin-bottom: 4px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .course-item__meta {
+    font-size: 12px; color: #9296A6;
+  }
+
+  /* ===== 快捷导航 ===== */
+  .nav-grid { display: flex; gap: 0; }
+  .nav-item {
+    flex: 1; text-align: center; padding: 8px 4px;
+    cursor: pointer;
+  }
+  .nav-item__icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    margin: 0 auto 4px;
+    background: var(--color-primary);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px;
+  }
+  .nav-item__label { font-size: 12px; color: #242529; }
+  .nav-item__desc { font-size: 11px; color: #9296A6; white-space: nowrap; }
+
+  /* ===== 商品卡片 ===== */
+  .product-item {
+    display: flex; gap: 8px; margin-bottom: 12px; cursor: pointer;
+  }
+  .product-item__img {
+    width: 45px; height: 45px; border-radius: 4px;
+    background: var(--color-gray-200); flex-shrink: 0;
+    border: 1px solid #969696;
+  }
+  .product-item__info { flex: 1; min-width: 0; }
+  .product-item__title {
+    font-size: 14px; color: #242529; margin-bottom: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .product-item__price { display: flex; gap: 4px; align-items: center; font-size: 12px; }
+  .product-item__price-original { color: #9296A6; text-decoration: line-through; }
+  .product-item__price-earn { color: #E95B00; }
+  .product-item__price-label { color: #9296A6; }
+
+  /* ===== 变现 Tab ===== */
+  .tab-row {
+    display: flex; gap: 0; margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .tab-row__item {
+    padding: 4px 0; margin-right: 24px;
+    color: #5A5C66; cursor: pointer;
+    position: relative;
+  }
+  .tab-row__item--active {
+    color: #3855D5;
+  }
+  .tab-row__item--active::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: #3855D5; border-radius: 1px;
+  }
+
+  /* ===== 每日推荐卡片 ===== */
+  .recommend-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0;
+  }
+  .recommend-item__text { font-size: 16px; color: #242529; }
+  .recommend-item__btn {
+    padding: 6px 12px; border-radius: 4px;
+    background: #F0F5FF; color: #3855D5;
+    font-size: 14px; border: none; cursor: pointer;
+  }
+
+  /* ===== 用户信息卡 ===== */
+  .user-card {
+    display: flex; gap: 16px;
+  }
+  .user-card__col { flex: 1; }
+  .user-card__divider { width: 1px; background: #EAEAEA; flex-shrink: 0; }
+  .user-card__section-title { font-size: 16px; color: #242529; margin-bottom: 8px; }
+  .user-card__message {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 6px; cursor: pointer;
+  }
+  .user-card__avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--color-primary); flex-shrink: 0;
+  }
+  .user-card__msg-text {
+    font-size: 14px; color: #242529;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .user-card__msg-ref {
+    font-size: 12px; color: #9296A6;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ===== 数据面板 ===== */
+  .data-panel { display: flex; gap: 16px; }
+  .data-panel__chart { flex: 1; position: relative; }
+  .data-panel__chart-area {
+    background: linear-gradient(180deg, #EEF5FF 0%, #FFFFFF 100%);
+    border-radius: 8px; padding: 16px; height: 200px;
+    position: relative; overflow: hidden;
+  }
+  .data-panel__chart-lines {
+    position: absolute; bottom: 30px; left: 16px; right: 16px;
+    height: 140px;
+  }
+  .chart-line {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 100%;
+  }
+  .chart-dates {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: #9296A6;
+    margin-top: 8px;
+  }
+  .data-panel__stats {
+    width: 630px; display: flex; gap: 0;
+    flex-wrap: wrap;
+  }
+  .data-stat {
+    flex: 1; min-width: 120px; padding: 12px; text-align: center;
+    border-radius: 8px;
+  }
+  .data-stat--highlight { background: #FFFFFF; }
+  .data-stat--dim { background: #BFC4D9; }
+  .data-stat__label { font-size: 14px; color: #242529; margin-bottom: 4px; }
+  .data-stat__label--blue { color: #3855D5; }
+  .data-stat__yesterday { font-size: 12px; color: #9296A6; margin-bottom: 4px; }
+  .data-stat__value { font-size: 24px; font-weight: 400; color: #242529; }
+
+  .data-panel__sidebar { width: 176px; flex-shrink: 0; }
+  .data-panel__sidebar-card {
+    background: linear-gradient(180deg, #1C1CFF 0%, #3855D5 100%);
+    border-radius: 10px; padding: 12px; color: white;
+    margin-bottom: 16px;
+  }
+  .data-panel__sidebar-img {
+    width: 100%; height: 90px; background: rgba(255,255,255,0.2);
+    border-radius: 6px; margin-bottom: 8px;
+  }
+  .data-panel__sidebar-title { font-size: 14px; margin-bottom: 4px; }
+  .data-panel__sidebar-stats { font-size: 12px; opacity: 0.8; margin-bottom: 4px; }
+  .data-panel__sidebar-work-title { font-size: 14px; margin-top: 8px; }
+
+  /* ===== Tab 切换 ===== */
+  .tab-header {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 16px;
+  }
+  .tab-header__item {
+    font-size: 16px; color: #242529; cursor: pointer;
+    margin-right: 32px; position: relative; padding-bottom: 4px;
+  }
+  .tab-header__item--active {
+    color: #3855D5;
+  }
+  .tab-header__item--active::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 18px; height: 2px; background: #3855D5; border-radius: 1px;
+  }
+  .tab-header__right { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+  .tab-header__filter {
+    display: flex; background: #BFC4D9; border-radius: 6px; overflow: hidden;
+  }
+  .tab-header__filter-item {
+    padding: 4px 12px; font-size: 12px; cursor: pointer; color: #9296A6;
+  }
+  .tab-header__filter-item--active {
+    background: #FFFFFF; color: #5A5C66; border-radius: 4px;
+  }
+
+  /* ===== 内容卡片网格 ===== */
+  .content-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .content-grid__col { display: flex; flex-direction: column; gap: 16px; }
+
+  .content-card {
+    background: #FFFFFF; border-radius: 12px;
+    padding: 16px; cursor: pointer;
+  }
+  .content-card__img {
+    width: 96px; height: 53px; border-radius: 4px;
+    background: linear-gradient(135deg, #8BA4F0, #6A4CFF);
+    float: left; margin-right: 12px;
+  }
+  .content-card__title {
+    font-size: 14px; color: #242529; margin-bottom: 4px;
+  }
+  .content-card__tag {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    background: #F0F5FF; color: #3855D5;
+    font-size: 12px; margin-bottom: 4px;
+  }
+  .content-card__reward {
+    font-size: 12px; color: #E95B00; margin-bottom: 4px;
+  }
+  .content-card__participants {
+    font-size: 12px; color: #9296A6;
+  }
+  .content-card__users {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: #5A5C66;
+  }
+  .content-card__user-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--color-primary); border: 2px solid #FFFFFF;
+  }
+  .content-card__divider { width: 1px; height: 12px; background: #EAEAEA; margin: 0 6px; }
+
+  /* 任务卡片特殊样式 */
+  .task-card {
+    display: flex; gap: 8px; padding: 12px 0;
+    border-bottom: 1px solid #F7F8F9;
+  }
+  .task-card:last-child { border-bottom: none; }
+  .task-card__img {
+    width: 96px; height: 53px; border-radius: 4px;
+    background: linear-gradient(135deg, #8BA4F0, #6A4CFF);
+    flex-shrink: 0;
+  }
+  .task-card__info { flex: 1; min-width: 0; }
+  .task-card__title {
+    font-size: 14px; color: #242529; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .task-card__badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    background: #FF3122; color: #FF4D67;
+    border: 1px solid #969696;
+  }
+  .task-card__hot {
+    display: inline-flex; align-items: center; gap: 2px;
+    font-size: 12px;
+  }
+  .task-card__meta {
+    font-size: 12px; color: #9296A6; display: flex; gap: 8px; align-items: center;
+  }
+  .task-card__meta-divider { width: 1px; height: 12px; background: #EAEAEA; }
+
+  /* ===== 按钮 ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-family-base); font-weight: 500;
+    border: none; cursor: pointer; transition: all 0.15s ease;
+    border-radius: 6px; outline: none;
+  }
+  .btn--primary {
+    background: #3855D5; color: white; padding: 8px 24px;
+    font-size: 14px; height: 40px; min-width: 320px;
+  }
+  .btn--primary:hover { background: #4765ED; }
+  .btn--sm { height: 28px; padding: 0 12px; font-size: 12px; min-width: auto; }
+  .btn--ghost-sm {
+    background: none; color: #9296A6; font-size: 12px;
+    padding: 0; min-width: auto; height: auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ===== 页面主体 ===== -->
+  <div class="page__body">
+
+    <!-- ====== 左侧栏 290px ====== -->
+    <div class="sidebar">
+
+      <!-- 学创作 - 学习课程 -->
+      <div class="sidebar-card">
+        <div style="font-size: 18px; font-weight: 500; color: #242529; margin-bottom: 12px;">学创作</div>
+        <div class="course-item">
+          <div class="course-item__img"></div>
+          <div class="course-item__info">
+            <div class="course-item__title">从选题开始打造百万粉丝</div>
+            <div class="course-item__meta">7.2万次学习</div>
+          </div>
+        </div>
+        <div class="course-item">
+          <div class="course-item__img" style="background: linear-gradient(135deg, #5CDDE6, #14C8FF);"></div>
+          <div class="course-item__info">
+            <div class="course-item__title">掌握这五个要素轻松掌握</div>
+            <div class="course-item__meta">9.5万次学习</div>
+          </div>
+        </div>
+        <div class="course-item">
+          <div class="course-item__img" style="background: linear-gradient(135deg, #CD71FF, #AA93FF);"></div>
+          <div class="course-item__info">
+            <div class="course-item__title">打造医生个人IP的轻松方法</div>
+            <div class="course-item__meta">12.2万次学习</div>
+          </div>
+        </div>
+        <div class="sidebar-card__more">更多 ▸</div>
+      </div>
+
+      <!-- 快捷导航 -->
+      <div class="sidebar-card">
+        <div style="font-size: 16px; font-weight: 500; color: #242529; margin-bottom: 12px;">快捷导航</div>
+        <div class="nav-grid">
+          <div class="nav-item">
+            <div class="nav-item__icon" style="background: linear-gradient(135deg, #FF6B35, #FF9500);">🏆</div>
+            <div class="nav-item__label">百家榜</div>
+            <div class="nav-item__desc">见证影响力</div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-item__icon" style="background: linear-gradient(135deg, #4765ED, #6A4CFF);">🚀</div>
+            <div class="nav-item__label">乘风计划</div>
+            <div class="nav-item__desc">让作乘风而起</div>
+          </div>
+          <div class="nav-item">
+            <div class="nav-item__icon" style="background: linear-gradient(135deg, #CD71FF, #E5CEFF);">⭐</div>
+            <div class="nav-item__label">星引力计划</div>
+            <div class="nav-item__desc">发现创作明星</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 涨收入 - 变现 -->
+      <div class="sidebar-card">
+        <div style="font-size: 16px; font-weight: 500; color: #242529; margin-bottom: 8px;">涨收入</div>
+        <div class="tab-row">
+          <div class="tab-row__item tab-row__item--active">电商带货</div>
+          <div class="tab-row__item">短剧分销</div>
+        </div>
+        <div class="product-item">
+          <div class="product-item__img"></div>
+          <div class="product-item__info">
+            <div class="product-item__title">全国移动/联通/电信充值 ...</div>
+            <div class="product-item__price">
+              <span class="product-item__price-label">售价</span>
+              <span class="product-item__price-original">¥97.00</span>
+              <span class="product-item__price-label">每单赚</span>
+              <span class="product-item__price-earn">¥0.96</span>
+            </div>
+          </div>
+        </div>
+        <div class="product-item">
+          <div class="product-item__img"></div>
+          <div class="product-item__info">
+            <div class="product-item__title">9.9两支 不锈钢虾线剔除刀...</div>
+            <div class="product-item__price">
+              <span class="product-item__price-label">售价</span>
+              <span class="product-item__price-original">¥15.00</span>
+              <span class="product-item__price-label">每单赚</span>
+              <span class="product-item__price-earn">¥2.00</span>
+            </div>
+          </div>
+        </div>
+        <div class="product-item">
+          <div class="product-item__img"></div>
+          <div class="product-item__info">
+            <div class="product-item__title">大叶金钻蔓绿绒 室内桌面趣...</div>
+            <div class="product-item__price">
+              <span class="product-item__price-label">售价</span>
+              <span class="product-item__price-original">¥55.00</span>
+              <span class="product-item__price-label">每单赚</span>
+              <span class="product-item__price-earn">¥15.00</span>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-card__more">更多变现 ▸</div>
+      </div>
+
+      <!-- 每日推荐 -->
+      <div class="sidebar-card card--border">
+        <div style="font-size: 16px; font-weight: 500; color: #242529; margin-bottom: 4px;">每日推荐</div>
+        <div style="font-size: 12px; color: #9296A6; margin-bottom: 12px;">专属助理为您推荐，看看吧！</div>
+        <div class="recommend-item">
+          <span class="recommend-item__text">点击进行内容创作</span>
+          <button class="recommend-item__btn">去创作</button>
+        </div>
+        <div class="recommend-item">
+          <span class="recommend-item__text">查询当前热点事件</span>
+          <button class="recommend-item__btn">去查询</button>
+        </div>
+        <div class="recommend-item">
+          <span class="recommend-item__text">查询你的本周数据</span>
+          <button class="recommend-item__btn">去查询</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ====== 中间主区域 902px ====== -->
+    <div class="main">
+
+      <!-- 用户互动卡片 -->
+      <div class="card">
+        <div class="user-card">
+          <!-- 左侧：最近互动 -->
+          <div class="user-card__col">
+            <div class="user-card__section-title" style="display: flex; align-items: center; justify-content: space-between;">
+              最近互动
+              <span class="sidebar-card__more">更多 ▸</span>
+            </div>
+            <div class="user-card__message">
+              <div class="user-card__avatar"></div>
+              <div style="flex: 1; min-width: 0;">
+                <div class="user-card__msg-text">亲爱的作者，我是你的忠实粉丝！求大神发一...</div>
+              </div>
+            </div>
+            <div class="user-card__message">
+              <div class="user-card__avatar"></div>
+              <div style="flex: 1; min-width: 0;">
+                <div class="user-card__msg-text">你的这篇文章写的真好</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="user-card__divider"></div>
+
+          <!-- 右侧：私信/评论 -->
+          <div class="user-card__col">
+            <div class="user-card__section-title" style="display: flex; align-items: center; justify-content: space-between;">
+              私信
+              <span class="sidebar-card__more">更多 ▸</span>
+            </div>
+            <div class="user-card__message">
+              <div class="user-card__avatar"></div>
+              <div style="flex: 1; min-width: 0;">
+                <div class="user-card__msg-text">今年到底什么规则啊？</div>
+              </div>
+            </div>
+            <div style="font-size: 12px; color: #9296A6; margin: 8px 0 4px;">评论</div>
+            <div class="user-card__message">
+              <div class="user-card__avatar"></div>
+              <div style="flex: 1; min-width: 0;">
+                <div class="user-card__msg-text">主播的这套算法这的好准啊，完全属于你...</div>
+                <div class="user-card__msg-ref">《今日算算你的运势》</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 数据面板 -->
+      <div class="card" style="padding-bottom: 8px;">
+        <!-- Tab -->
+        <div class="tab-header">
+          <div class="tab-header__item tab-header__item--active">近期数据</div>
+          <div class="tab-header__item">数据总览</div>
+          <div class="tab-header__right">
+            <div class="tab-header__filter">
+              <div class="tab-header__filter-item">近7日</div>
+              <div class="tab-header__filter-item tab-header__filter-item--active">近30日</div>
+            </div>
+            <span class="sidebar-card__more">更多 ▸</span>
+          </div>
+        </div>
+
+        <!-- 左侧折线图 + 右侧卡片 -->
+        <div class="data-panel">
+          <div class="data-panel__chart">
+            <div class="data-panel__chart-area">
+              <!-- 模拟折线图 -->
+              <svg viewBox="0 0 600 120" style="position: absolute; bottom: 30px; left: 16px; right: 16px; height: 130px;" preserveAspectRatio="none">
+                <polyline points="0,100 60,90 120,95 180,60 240,80 300,70 360,55 420,65 480,40 540,50 600,35" fill="none" stroke="#426AD1" stroke-width="2"/>
+                <polyline points="0,100 60,90 120,95 180,60 240,80 300,70 360,55 420,65 480,40 540,50 600,35 600,120 0,120" fill="url(#gradArea)" opacity="0.15"/>
+                <defs>
+                  <linearGradient id="gradArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#426AD1"/>
+                    <stop offset="100%" stop-color="#426AD1" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <line x1="0" y1="80" x2="600" y2="80" stroke="#EAEAEA" stroke-width="1" stroke-dasharray="4"/>
+                <line x1="0" y1="40" x2="600" y2="40" stroke="#EAEAEA" stroke-width="1" stroke-dasharray="4"/>
+                <text x="-24" y="43" font-size="10" fill="#9296A6">100</text>
+                <text x="-16" y="83" font-size="10" fill="#9296A6">50</text>
+                <text x="-8" y="120" font-size="10" fill="#9296A6">0</text>
+              </svg>
+              <div class="chart-dates">
+                <span>03-06</span><span>03-09</span><span>03-12</span><span>03-15</span><span>03-18</span>
+                <span>03-21</span><span>03-24</span><span>03-27</span><span>03-30</span><span>04-03</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="user-card__divider"></div>
+
+          <!-- 数据指标卡片 -->
+          <div class="data-panel__stats">
+            <div class="data-stat data-stat--dim"></div>
+            <div class="data-stat data-stat--highlight">
+              <div class="data-stat__label data-stat__label--blue">阅读(播放)量</div>
+              <div class="data-stat__yesterday">昨日 0</div>
+              <div class="data-stat__value">12451</div>
+            </div>
+            <div class="data-stat">
+              <div class="data-stat__label">总收益</div>
+              <div class="data-stat__yesterday">昨日 0</div>
+              <div class="data-stat__value">191</div>
+            </div>
+            <div class="data-stat">
+              <div class="data-stat__label">粉丝量</div>
+              <div class="data-stat__yesterday">昨日 0</div>
+              <div class="data-stat__value">124</div>
+            </div>
+            <div class="data-stat">
+              <div class="data-stat__label">多元收益</div>
+              <div class="data-stat__yesterday">昨日 0</div>
+              <div class="data-stat__value">191</div>
+            </div>
+            <div class="data-stat data-stat--dim">
+              <div class="data-stat__label">点赞量</div>
+              <div class="data-stat__yesterday">昨日 0</div>
+              <div class="data-stat__value">1900</div>
+            </div>
+          </div>
+
+          <div class="user-card__divider"></div>
+
+          <!-- 最新作品 -->
+          <div class="data-panel__sidebar">
+            <div class="data-panel__sidebar-card">
+              <div class="data-panel__sidebar-img"></div>
+              <div style="display: flex; gap: 20px;">
+                <div>
+                  <div style="font-size: 12px; opacity: 0.8;">播放量</div>
+                  <div style="font-size: 14px;">1324</div>
+                </div>
+                <div>
+                  <div style="font-size: 12px; opacity: 0.8;">点赞量</div>
+                  <div style="font-size: 14px;">0</div>
+                </div>
+              </div>
+              <div class="data-panel__sidebar-work-title">我的首次演唱会！</div>
+            </div>
+            <div style="font-size: 16px; font-weight: 500; color: #242529; display: flex; justify-content: space-between;">
+              最新作品
+              <span class="sidebar-card__more">更多 ▸</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部大卡片：热门任务 + 搜索话题 + 变现任务 -->
+      <div class="card" style="padding: 16px 0;">
+        <div class="content-grid" style="padding: 0 16px;">
+
+          <!-- 左列：热门任务 -->
+          <div class="content-grid__col">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+              <div style="font-size: 18px; font-weight: 500; color: #242529;">热门任务</div>
+              <span class="sidebar-card__more">更多 ▸</span>
+            </div>
+
+            <div class="task-card">
+              <div class="task-card__img"></div>
+              <div class="task-card__info">
+                <div class="task-card__title">
+                  深度好文
+                  <span class="task-card__badge">挑战赛</span>
+                  <span class="task-card__hot" style="color: #FF3122;">🔥</span>
+                </div>
+                <div class="task-card__meta">
+                  <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                  <span class="task-card__meta-divider"></span>
+                  <span>1.3万人参加</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="task-card">
+              <div class="task-card__img" style="background: linear-gradient(135deg, #5CDDE6, #14C8FF);"></div>
+              <div class="task-card__info">
+                <div class="task-card__title">
+                  搜索话题8月全勤...
+                  <span class="task-card__hot" style="color: #FF3122;">🔥</span>
+                </div>
+                <div class="task-card__meta">
+                  <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                  <span class="task-card__meta-divider"></span>
+                  <span>1.3万人参加</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="task-card">
+              <div class="task-card__img" style="background: linear-gradient(135deg, #CD71FF, #AA93FF);"></div>
+              <div class="task-card__info">
+                <div class="task-card__title">这个夏天去有山的地方</div>
+                <div class="task-card__meta">
+                  <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                  <span class="task-card__meta-divider"></span>
+                  <span>1.3万人参加</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="task-card">
+              <div class="task-card__img" style="background: linear-gradient(135deg, #FF9500, #FF5930);"></div>
+              <div class="task-card__info">
+                <div class="task-card__title">8月最火 盛夏清凉指南</div>
+                <div class="task-card__meta">
+                  <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                  <span class="task-card__meta-divider"></span>
+                  <span>1.3万人参加</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="task-card">
+              <div class="task-card__img" style="background: linear-gradient(135deg, #00BA73, #49D699);"></div>
+              <div class="task-card__info">
+                <div class="task-card__title">
+                  暑期乐动时
+                  <span class="task-card__hot" style="color: #FF3122;">🔥</span>
+                </div>
+                <div class="task-card__meta">
+                  <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                  <span class="task-card__meta-divider"></span>
+                  <span>1.3万人参加</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="task-card">
+              <div class="task-card__img" style="background: linear-gradient(135deg, #FF6B35, #FFC459);"></div>
+              <div class="task-card__info">
+                <div class="task-card__title">
+                  动态连更挑战
+                  <span class="task-card__hot" style="color: #FF3122;">🔥</span>
+                </div>
+                <div class="task-card__meta">
+                  <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                  <span class="task-card__meta-divider"></span>
+                  <span>1.3万人参加</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 右列 -->
+          <div class="content-grid__col">
+
+            <!-- 搜索话题 -->
+            <div>
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                <div style="font-size: 18px; font-weight: 500; color: #242529;">搜索话题</div>
+                <span class="sidebar-card__more">更多 ▸</span>
+              </div>
+
+              <div class="content-card" style="margin-bottom: 12px;">
+                <div class="content-card__img"></div>
+                <div class="content-card__title">20寸行李箱尺寸长宽高</div>
+                <div class="content-card__tag">挑战</div>
+                <div style="display: flex; gap: 8px; align-items: center; font-size: 12px; margin-bottom: 4px;">
+                  <span style="color: #E95B00;">1~2倍收益</span>
+                  <span style="color: #E95B00;">搜索超热</span>
+                  <div class="content-card__divider"></div>
+                </div>
+                <div class="content-card__users">
+                  <div class="content-card__user-avatar"></div>
+                  <span>MO的社火...</span>
+                  <span style="color: #9296A6;">仅剩 1 席</span>
+                  <div class="content-card__user-avatar" style="margin-left: -8px;"></div>
+                </div>
+              </div>
+
+              <div class="content-card" style="margin-bottom: 12px;">
+                <div class="content-card__img" style="background: linear-gradient(135deg, #5CDDE6, #14C8FF);"></div>
+                <div class="content-card__title">2元旦放假几天</div>
+                <div class="content-card__tag">挑战</div>
+                <div style="display: flex; gap: 8px; align-items: center; font-size: 12px; margin-bottom: 4px;">
+                  <span style="color: #E95B00;">1~2倍收益</span>
+                  <span style="color: #E95B00;">搜索超热</span>
+                </div>
+                <div class="content-card__users">
+                  <div class="content-card__user-avatar"></div>
+                  <span>小神龙</span>
+                  <span style="color: #9296A6;">仅剩 3 ...</span>
+                  <div class="content-card__user-avatar" style="margin-left: -8px;"></div>
+                </div>
+              </div>
+
+              <div class="content-card">
+                <div class="content-card__img" style="background: linear-gradient(135deg, #CD71FF, #AA93FF);"></div>
+                <div class="content-card__title">三个鳄鱼logo的区别</div>
+                <div class="content-card__tag">挑战</div>
+                <div style="display: flex; gap: 8px; align-items: center; font-size: 12px; margin-bottom: 4px;">
+                  <span style="color: #E95B00;">1~2倍收益</span>
+                  <span style="color: #E95B00;">搜索超热</span>
+                </div>
+                <div class="content-card__users">
+                  <div class="content-card__user-avatar"></div>
+                  <span>飞航</span>
+                  <span style="color: #9296A6;">仅剩 1 席</span>
+                  <div class="content-card__user-avatar" style="margin-left: -8px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 变现任务 -->
+            <div style="margin-top: 4px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                <div style="font-size: 18px; font-weight: 500; color: #242529;">变现任务</div>
+                <span class="sidebar-card__more">更多 ▸</span>
+              </div>
+
+              <div class="task-card">
+                <div class="task-card__img" style="background: linear-gradient(135deg, #FF9500, #FF5930);"></div>
+                <div class="task-card__info">
+                  <div class="task-card__title">
+                    茂哥找你来合拍
+                    <span class="task-card__hot" style="color: #FF3122;">🔥</span>
+                  </div>
+                  <div class="task-card__meta">
+                    <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                    <span class="task-card__meta-divider"></span>
+                    <span>1.3万人参加</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="task-card">
+                <div class="task-card__img" style="background: linear-gradient(135deg, #00BA73, #49D699);"></div>
+                <div class="task-card__info">
+                  <div class="task-card__title">
+                    观影福利免费大...
+                    <span class="task-card__hot" style="color: #FF3122;">🔥</span>
+                  </div>
+                  <div class="task-card__meta">
+                    <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                    <span class="task-card__meta-divider"></span>
+                    <span>1.3万人参加</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="task-card">
+                <div class="task-card__img" style="background: linear-gradient(135deg, #FF6B35, #FFC459);"></div>
+                <div class="task-card__info">
+                  <div class="task-card__title">薅羊毛！会员特权等...</div>
+                  <div class="task-card__meta">
+                    <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                    <span class="task-card__meta-divider"></span>
+                    <span>1.3万人参加</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="task-card">
+                <div class="task-card__img" style="background: linear-gradient(135deg, #4765ED, #6A4CFF);"></div>
+                <div class="task-card__info">
+                  <div class="task-card__title">默克生命科学行业创新</div>
+                  <div class="task-card__meta">
+                    <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                    <span class="task-card__meta-divider"></span>
+                    <span>1.3万人参加</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="task-card">
+                <div class="task-card__img" style="background: linear-gradient(135deg, #FF3122, #FF4D67);"></div>
+                <div class="task-card__info">
+                  <div class="task-card__title">情动奥运</div>
+                  <div class="task-card__meta">
+                    <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                    <span class="task-card__meta-divider"></span>
+                    <span>1.3万人参加</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="task-card">
+                <div class="task-card__img" style="background: linear-gradient(135deg, #8BA4F0, #6A4CFF);"></div>
+                <div class="task-card__info">
+                  <div class="task-card__title">深度好文计划</div>
+                  <div class="task-card__meta">
+                    <span style="color: #E95B00; font-weight: 500;">现金奖励</span>
+                    <span class="task-card__meta-divider"></span>
+                    <span>1.3万人参加</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA 按钮 -->
+      <div style="text-align: center; padding: 16px 0;">
+        <button class="btn btn--primary">开始创作</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== 页脚 ===== -->
+  <div class="footer">
+    <span>百度首页</span>
+    <span>京公网安备11000002000001号</span>
+    <span>互联网新闻信息服务许可</span>
+    <span>2024 Baidu</span>
+    <span>使用百度前必读</span>
+    <span>使用手册</span>
+    <span>常见问题</span>
+    <span>服务协议</span>
+    <span>社区规范</span>
+    <span>侵权反馈</span>
+  </div>
+
+</div>
+
+</body>
+</html>
